@@ -6,7 +6,13 @@
   >
     <header v-if="title || $slots.actions" class="ui-card__header">
       <h2 v-if="title" :id="titleId" class="ui-card__title">
-        <Icon v-if="icon" :name="icon" class="ui-card__icon" aria-hidden="true" />
+        <Icon
+          v-if="icon"
+          :name="icon"
+          class="ui-card__icon"
+          :class="`ui-card__icon--${iconTone}`"
+          aria-hidden="true"
+        />
         {{ title }}
       </h2>
 
@@ -20,17 +26,20 @@
 <script setup lang="ts">
 /** The two surface levels defined in docs/design/design.md: bordered content, or raised. */
 export type UiCardVariant = 'outlined' | 'raised'
+export type UiCardIconTone = 'primary' | 'error'
 
 withDefaults(
   defineProps<{
     title?: string
     /** Lucide icon name, rendered before the title. */
     icon?: string
+    iconTone?: UiCardIconTone
     variant?: UiCardVariant
   }>(),
   {
     title: undefined,
     icon: undefined,
+    iconTone: 'primary',
     variant: 'outlined',
   },
 )
@@ -80,7 +89,14 @@ const titleId = useId()
 
   &__icon {
     flex-shrink: 0;
-    color: var(--color-primary);
+
+    &--primary {
+      color: var(--color-primary);
+    }
+
+    &--error {
+      color: var(--color-error);
+    }
   }
 
   @media (max-width: bp.$mobile - 0.02px) {

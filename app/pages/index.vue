@@ -21,7 +21,7 @@
       </div>
 
       <div class="dashboard__column">
-        <UiPlaceholderCard title-width="7rem" :lines="4" />
+        <DashboardDeadlinesWidget :deadline="UPCOMING_DEADLINE" />
         <UiPlaceholderCard title-width="9rem" :lines="6" />
       </div>
     </div>
@@ -30,6 +30,7 @@
 
 <script setup lang="ts">
 import type { TodayClass } from '~/components/dashboard/ClassCard.vue'
+import type { UpcomingDeadline } from '~/components/dashboard/DeadlinesWidget.vue'
 
 definePageMeta({
   middleware: 'auth',
@@ -59,6 +60,16 @@ const TODAY_CLASSES: TodayClass[] = [
     syllabusUrl: '#',
   },
 ]
+
+// Mock data from Figma 90:155. Real deadline data arrives in #18.
+const UPCOMING_DEADLINE: UpcomingDeadline = {
+  title: '要求分析レポート',
+  course: 'ソフトウェア工学',
+  session: '第5回課題',
+  dueTime: '23:59',
+  priority: 'high',
+  submitUrl: '#',
+}
 </script>
 
 <style scoped lang="scss">
