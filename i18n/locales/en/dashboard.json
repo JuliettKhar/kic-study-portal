@@ -14,6 +14,18 @@
       "classroom": "Classroom",
       "meet": "Meet",
       "syllabus": "Syllabus"
+    },
+    "deadlines": {
+      "title": "Upcoming deadlines",
+      "empty": "No upcoming deadlines",
+      "due": "Due {time}",
+      "courseSession": "{course} - {session}",
+      "submit": "Go to submission",
+      "priority": {
+        "high": "High Priority",
+        "medium": "Medium Priority",
+        "low": "Low Priority"
+      }
     }
   }
 }
