@@ -4,6 +4,7 @@ definePageMeta({
 })
 
 const { t } = useI18n()
+const route = useRoute()
 
 // Joined here, not in the message: `|` separates plural forms in vue-i18n messages.
 useHead({
@@ -16,6 +17,22 @@ const CAPABILITIES = [
   { labelKey: 'auth.features.courseRules', icon: 'lucide:book-open' },
   { labelKey: 'auth.features.announcements', icon: 'lucide:bell' },
 ] as const
+
+/** Codes sent to `/login?error=` by the OAuth handler and the `$api` plugin. */
+const ERROR_CODES = ['domain', 'auth', 'session'] as const
+
+// The query is untrusted: it only selects a message, and anything unknown falls back to `auth`.
+const errorKey = computed(() => {
+  const { error } = route.query
+
+  if (!error) {
+    return null
+  }
+
+  const code = ERROR_CODES.find((known) => known === error) ?? 'auth'
+
+  return `auth.errors.${code}` as const
+})
 </script>
 
 <template>
@@ -33,6 +50,11 @@ const CAPABILITIES = [
       <div class="login__intro">
         <h2 id="login-heading" class="login__heading">{{ $t('auth.welcomeHeading') }}</h2>
         <p class="login__lead">{{ $t('auth.lead') }}</p>
+      </div>
+
+      <div v-if="errorKey" class="login__error" role="alert">
+        <Icon name="lucide:circle-alert" class="login__error-icon" aria-hidden="true" />
+        <p class="login__error-text">{{ $t(errorKey) }}</p>
       </div>
 
       <!-- A full page load, not a router navigation: OAuth is a chain of cross-origin redirects. -->
@@ -149,6 +171,32 @@ const CAPABILITIES = [
     // Keeps full-width lines but avoids a lone 「す。」 on the last one; Japanese breaks
     // between phrases rather than inside words where supported (needs `lang="ja"`).
     text-wrap: pretty;
+    word-break: auto-phrase;
+  }
+
+  // Red marks the box and icon only: `--color-error` text would miss the 4.5:1 contrast minimum.
+  &__error {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-sm);
+    padding: var(--space-md);
+    border: 1px solid color-mix(in srgb, var(--color-error) 40%, transparent);
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--color-error) 10%, transparent);
+    color: var(--color-on-surface-strong);
+    font-size: var(--font-size-body-sm);
+    line-height: 1.5;
+    text-align: left;
+  }
+
+  &__error-icon {
+    flex-shrink: 0;
+    color: var(--color-error);
+    font-size: 1.25rem;
+  }
+
+  &__error-text {
+    margin: 0;
     word-break: auto-phrase;
   }
 
@@ -338,6 +386,7 @@ const CAPABILITIES = [
       margin-top: var(--space-sm);
     }
 
+    &__error,
     &__notice {
       padding: var(--space-sm);
     }
