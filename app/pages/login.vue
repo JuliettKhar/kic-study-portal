@@ -197,6 +197,8 @@ const errorKey = computed(() => {
 
   &__error-text {
     margin: 0;
+    // `auto-phrase` alone overflows the box with large text on a phone.
+    overflow-wrap: anywhere;
     word-break: auto-phrase;
   }
 
