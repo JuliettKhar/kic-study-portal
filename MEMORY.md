@@ -1,47 +1,17 @@
 # Project Memory
 
-This file contains current cross-task project context for coding agents.
-
-It is not a history log.
-When information becomes outdated, replace or remove it.
+Read [Project Map](PROJECT_MAP.md) for entry points, routes, and change locations.
+Use [AGENTS.md](AGENTS.md) for engineering rules and the [ADRs](docs/architecture/adr/) for decisions.
 
 ## Current State
 
-- Initial project infrastructure is configured.
-- Application feature development has not started yet.
-- Automated application tests have not been introduced yet.
+- The Nuxt portal has Google Workspace sign-in and a protected dashboard. The dashboard uses sample class and deadline data and placeholder cards.
+- The Google API client supports scope checks and token refresh. Calendar and Classroom data are planned for student-facing features.
+- Moodle integration and PostgreSQL persistence are planned. Moodle Web Services access remains unconfirmed.
+- Automated application tests have not been introduced. [CI](.github/workflows/ci.yml) runs lint, formatting, type checking, and the production build.
 
-## External Systems
+## Constraints and Open Questions
 
-### Google Workspace
-
-- Authentication integration: planned.
-- Calendar integration: planned.
-- Classroom integration: planned.
-- Workspace administrator restrictions must still be confirmed.
-
-### Moodle
-
-- Integration is planned.
-- Availability of Moodle Web Services has not yet been confirmed.
-- Do not assume API access exists.
-
-## Known Constraints
-
-- The portal aggregates information from existing learning systems.
-- External systems remain authoritative for data they own.
-- Provider-specific data should be normalized before entering application logic.
-
-## Open Questions
-
-- What is the authoritative source for student course enrollment?
-- How will courses be mapped across KIC, Google Classroom, Calendar, and Moodle?
-- Which Moodle APIs are available to the project?
-
-## Recent Important Discoveries
-
-<!--
-Keep only information that is still relevant to future tasks.
-Move permanent architectural decisions to ADRs.
-Delete obsolete information instead of accumulating history.
--->
+- External systems remain authoritative for the data they own. Normalize provider payloads at the server boundary.
+- The authoritative source for student course enrollment and the cross-system course mapping still need to be established.
+- Which Google Workspace administrator restrictions apply to portal sign-in and consent for Calendar and Classroom scopes?

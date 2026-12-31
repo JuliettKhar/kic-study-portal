@@ -1,37 +1,84 @@
 # Project Map
 
-This file is a quick navigation map for humans and AI coding agents.
+See [Project Memory](MEMORY.md) for integration status and open questions, and [README](README.md) for local setup.
 
-Use it to identify the relevant area of the repository before searching files.
-Do not scan the entire repository unless the task genuinely requires it.
+## Modules and External Systems
 
-## Root
-
-```text
-kic-study-portal/
-├── app/
-│
-├── server/
-│
-├── docs/
-│   └── architecture/
-│       └── adr/
-│
-├── .agents/
-│   ├── agents/
-│   └── skills/
-│
-├── .github/
-│   ├── workflows/
-│   └── pull_request_template.md
-│
-├── public/
-├── AGENTS.md
-├── PROJECT_MAP.md
-├── README.md
-├── nuxt.config.ts
-├── eslint.config.mjs
-├── package.json
-└── package-lock.json
-└── MEMORY.md
+```mermaid
+flowchart LR
+  Login["Sign-in UI"] --> OAuth["OAuth handler"]
+  OAuth <-->|"OAuth sign-in"| Workspace["Google Workspace / Google OAuth"]
+  OAuth -->|"creates"| Session["Nuxt Auth Utils session"]
+  Portal["Protected dashboard and portal shell"] -->|"reads"| Session
+  Debug["Google debug page"] -->|"via $api"| Handler["Development API handler"]
+  Handler --> GoogleClient["Server Google client"]
+  GoogleClient -->|"reads and refreshes credentials"| Session
+  GoogleClient -->|"refreshes access token"| Workspace
+  GoogleClient -->|"reads user info"| UserInfo["Google OpenID UserInfo"]
+  Portal -.->|"planned student data"| GoogleData["Google Calendar / Classroom"]
+  Portal -.->|"planned integration"| Moodle["Moodle"]
+  Portal -.->|"planned persistence"| Database["PostgreSQL"]
 ```
+
+## Google Sign-In
+
+```mermaid
+flowchart TD
+  Login["GET /login"] -->|"full-page navigation"| OAuth["GET /auth/google"]
+  OAuth -->|"redirect for sign-in and consent"| Google["Google OAuth"]
+  Google -->|"redirect with code"| Callback["Callback on the same route"]
+  Callback -->|"validate payload and hosted domain"| Domain{"Allowed account?"}
+  Callback -->|"OAuth error"| Error["Redirect to /login with error code"]
+  Domain -->|"invalid payload or domain mismatch"| Error
+  Domain -->|"valid payload and matching domain"| Session["Store user and secure grant"]
+  Session -->|"redirect to /"| Guard["Auth middleware checks session"]
+  Guard -->|"signed in"| Dashboard["Dashboard"]
+  Guard -->|"guest"| Login
+```
+
+## Google API Request
+
+```mermaid
+flowchart TD
+  Page["Google debug page"] -->|"$api GET /api/debug/google"| Handler["Development handler requires a session"]
+  Handler -->|"if scope check requested"| Scope["requireGoogleScope"]
+  Scope -->|"missing scope"| Forbidden["403 google_scope_missing"]
+  Scope -->|"scope present"| Fetch["googleFetch validates Google URL"]
+  Handler -->|"if scope check omitted"| Fetch
+  Fetch --> Token["getGoogleAccessToken reads secure session"]
+  Token -->|"expiring token"| Refresh["Google OAuth token refresh"]
+  Refresh -->|"store refreshed grant"| Fetch
+  Token -->|"valid token"| Fetch
+  Fetch -->|"GET with bearer token"| UserInfo["Google OpenID UserInfo"]
+  UserInfo -->|"success"| Result["Handler returns debug summary"]
+  UserInfo -->|"failure"| Error["Server maps upstream error"]
+```
+
+## Module Entry Points
+
+| Area | Start here | Dependencies and callers |
+| --- | --- | --- |
+| Sign-in and session | [Login page](app/pages/login.vue), [Google OAuth handler](server/routes/auth/google.get.ts) | The login page owns the tablet and mobile card layout. The [auth layout](app/layouts/auth.vue) renders the footer and [background](app/components/auth/AuthBackground.vue). The handler validates Google payloads with the [account mapper](server/utils/google-account.ts). [Session types](shared/auth.d.ts) distinguish browser-readable identity from server-only credentials. See [authentication ADR](docs/architecture/adr/ADR-0003-authentication.md). |
+| Google API access | [Google client](server/utils/google-client.ts) | The client exports `requireGoogleScope` and `hasGoogleScope` for checking grants. [Scope definitions](server/utils/google-scopes.ts) list the scopes requested at sign-in. It delegates refresh to [token management](server/utils/google-token.ts) and maps errors to [shared codes](shared/utils/google-errors.ts). Validate the returned payload before using it. |
+| Portal shell | [Default layout](app/layouts/default.vue) | The desktop [sidebar](app/components/layout/AppSidebar.vue) and mobile [bottom navigation](app/components/layout/AppBottomNav.vue) share [navigation definitions](app/utils/navigation.ts). The tablet [drawer](app/components/layout/AppNavDrawer.vue) reuses the sidebar. The [top bar](app/components/layout/AppTopBar.vue) hosts the locale switch and [profile menu](app/components/layout/AppProfileMenu.vue), which reads the session and signs out. |
+| Dashboard | [Dashboard page](app/pages/index.vue) | Composes [welcome](app/components/dashboard/WelcomeSection.vue), [today's classes](app/components/dashboard/TodayClassesSection.vue), [upcoming deadline](app/components/dashboard/DeadlinesWidget.vue), and [placeholder cards](app/components/ui/UiPlaceholderCard.vue). The classes section renders [class cards](app/components/dashboard/ClassCard.vue). |
+| UI primitives and theme | [UI components](app/components/ui/), [stylesheet entry](app/assets/styles/main.scss) | The global stylesheet loads the Academic Clarity theme and base styles. Components consume semantic CSS variables. See the [design specification](docs/design/design.md), [styling ADR](docs/architecture/adr/ADR-0001-frontend-styling-architecture.md), and [icon ADR](docs/architecture/adr/ADR-0002-icon-library.md). |
+| Localization | [Nuxt configuration](nuxt.config.ts), [Japanese messages](i18n/locales/ja/), [English messages](i18n/locales/en/) | Japanese is the default. The [i18n configuration](i18n/i18n.config.ts) sets English as the message fallback, and the [app root](app/app.vue) sets the document language. Both locales share URLs. See the [i18n ADR](docs/architecture/adr/ADR-0004-internationalisation.md). |
+
+## Routes and Contracts
+
+| Method and path | Entry point | Purpose and access |
+| --- | --- | --- |
+| `GET /` | [Dashboard page](app/pages/index.vue) | Dashboard. [Auth middleware](app/middleware/auth.ts) sends guests to sign-in. |
+| `GET /login` | [Login page](app/pages/login.vue) | Public Google sign-in. The OAuth handler and `$api` redirect here with an `error` query code, and the page shows a localized message for it. Unknown codes show the general sign-in error. |
+| `GET /auth/google` | [Google OAuth handler](server/routes/auth/google.get.ts) | Public OAuth entry and callback. A session is created only for the configured Workspace domain. |
+| `GET /debug/google` | [Google debug page](app/pages/debug/google.vue) | Development tool for manually checking the Google API client. The production config removes the page. |
+| `GET /api/debug/google` | [Google debug handler](server/api/debug/google.get.ts) | Authenticated development endpoint for Google user info, refresh, and scope checks. Can modify the caller's session. Returns 404 outside development. |
+
+Nuxt Auth Utils supplies the session read and clear endpoints. App calls to its own API can use [`$api`](app/plugins/google-api.ts), which forwards the session cookie during SSR and redirects to sign-in on a 401.
+
+## Where to Change What
+
+- **Add a portal page.** Start in [app/pages/](app/pages/). Set the appropriate layout and auth middleware, then update the [navigation definitions](app/utils/navigation.ts) if the page belongs in the menu.
+- **Add a Google-backed endpoint.** Keep the handler in [server/api/](server/api/) and use the Google client and scope helpers from the module table. Map the provider response to an internal model before returning it. Follow the authentication ADR for widget loading.
+- **Add a translation.** Update matching keys in both locale directories. Register any new message files for both locales in Nuxt configuration.
