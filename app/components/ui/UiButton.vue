@@ -98,7 +98,7 @@ withDefaults(
 
   &--danger-outline {
     border-color: color-mix(in srgb, var(--color-error) 40%, transparent);
-    color: var(--color-error);
+    color: var(--color-error-text);
 
     &:hover:not(:disabled) {
       background: color-mix(in srgb, var(--color-error) 8%, transparent);
