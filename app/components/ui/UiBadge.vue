@@ -83,7 +83,7 @@ withDefaults(
 
   &--danger {
     background: color-mix(in srgb, var(--color-error) 10%, transparent);
-    color: var(--color-error);
+    color: var(--color-error-text);
   }
 
   @media (max-width: bp.$tablet - 0.02px) {

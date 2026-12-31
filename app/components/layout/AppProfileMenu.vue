@@ -201,7 +201,7 @@ async function signOut() {
     }
 
     &--danger {
-      color: var(--color-error);
+      color: var(--color-error-text);
 
       &:hover {
         background: color-mix(in srgb, var(--color-error) 8%, transparent);

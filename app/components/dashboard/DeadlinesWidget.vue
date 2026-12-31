@@ -111,7 +111,7 @@ const priority = computed(() => (props.deadline ? PRIORITY[props.deadline.priori
   }
 
   &__due {
-    color: var(--color-error);
+    color: var(--color-error-text);
     font-family: var(--font-ui);
     font-size: var(--font-size-body-sm);
     font-weight: 500;

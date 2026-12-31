@@ -146,7 +146,7 @@ The palette is anchored by the #004ac6 Blue (`primary`), representing academic a
 - **Semantic Palette:**
   - **Success (#10b981):** Attendance "Present", Classroom "Open", Task "Completed".
   - **Warning (#f59e0b):** "Today" status, "Starting Soon", or "Low Attendance".
-  - **Error (#ef4444):** "Cancelled", "Deadline Expired", "Overdue".
+  - **Error (#ef4444):** "Cancelled", "Deadline Expired", "Overdue". Use it for tints, borders, focus outlines, and standalone icons. Error text uses the darker #ba1a1a (`--color-error-text`), because #ef4444 does not reach the WCAG AA contrast of 4.5:1 on white or on error tints. An icon inside an error label takes the label colour.
   - **Info (#0ea5e9):** "Online" modality, "Resources Available", "General Notice".
 - **Glass Effects:** Use semi-transparent white overlays (80-90% opacity) with a 1px `glass_stroke` to create a layered, "glass-like" depth without heavy shadows.
 
