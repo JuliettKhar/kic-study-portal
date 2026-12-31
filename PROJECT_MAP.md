@@ -29,7 +29,9 @@ flowchart TD
   Google -->|"redirect with code"| Callback["Callback on the same route"]
   Callback -->|"validate payload and hosted domain"| Domain{"Allowed account?"}
   Callback -->|"OAuth error"| Error["Redirect to /login with error code"]
-  Domain -->|"invalid payload or domain mismatch"| Error
+  Domain -->|"invalid payload"| Error
+  Domain -->|"domain mismatch"| Clear["Clear any existing session"]
+  Clear --> Error
   Domain -->|"valid payload and matching domain"| Session["Store user and secure grant"]
   Session -->|"redirect to /"| Guard["Auth middleware checks session"]
   Guard -->|"signed in"| Dashboard["Dashboard"]
@@ -51,7 +53,11 @@ flowchart TD
   Token -->|"valid token"| Fetch
   Fetch -->|"GET with bearer token"| UserInfo["Google OpenID UserInfo"]
   UserInfo -->|"success"| Result["Handler returns debug summary"]
-  UserInfo -->|"failure"| Error["Server maps upstream error"]
+  UserInfo -->|"other failure"| Error["Server maps upstream error"]
+  Token -->|"no grant or refresh token"| Reauth["requireReauth clears session, returns 401"]
+  Refresh -->|"invalid_grant"| Reauth
+  UserInfo -->|"401"| Reauth
+  Reauth -->|"$api redirects"| Login["/login?error=session"]
 ```
 
 ## Module Entry Points
@@ -59,7 +65,7 @@ flowchart TD
 | Area | Start here | Dependencies and callers |
 | --- | --- | --- |
 | Sign-in and session | [Login page](app/pages/login.vue), [Google OAuth handler](server/routes/auth/google.get.ts) | The login page owns the tablet and mobile card layout. The [auth layout](app/layouts/auth.vue) renders the footer and [background](app/components/auth/AuthBackground.vue). The handler validates Google payloads with the [account mapper](server/utils/google-account.ts). [Session types](shared/auth.d.ts) distinguish browser-readable identity from server-only credentials. See [authentication ADR](docs/architecture/adr/ADR-0003-authentication.md). |
-| Google API access | [Google client](server/utils/google-client.ts) | The client exports `requireGoogleScope` and `hasGoogleScope` for checking grants. [Scope definitions](server/utils/google-scopes.ts) list the scopes requested at sign-in. It delegates refresh to [token management](server/utils/google-token.ts) and maps errors to [shared codes](shared/utils/google-errors.ts). Validate the returned payload before using it. |
+| Google API access | [Google client](server/utils/google-client.ts) | The client exports `requireGoogleScope` and `hasGoogleScope` for checking grants. [Scope definitions](server/utils/google-scopes.ts) list the scopes requested at sign-in. The client delegates refresh to [token management](server/utils/google-token.ts) and maps errors to [shared codes](shared/utils/google-errors.ts). Validate the returned payload before using it. |
 | Portal shell | [Default layout](app/layouts/default.vue) | The desktop [sidebar](app/components/layout/AppSidebar.vue) and mobile [bottom navigation](app/components/layout/AppBottomNav.vue) share [navigation definitions](app/utils/navigation.ts). The tablet [drawer](app/components/layout/AppNavDrawer.vue) reuses the sidebar. The [top bar](app/components/layout/AppTopBar.vue) hosts the locale switch and [profile menu](app/components/layout/AppProfileMenu.vue), which reads the session and signs out. |
 | Dashboard | [Dashboard page](app/pages/index.vue) | Composes [welcome](app/components/dashboard/WelcomeSection.vue), [today's classes](app/components/dashboard/TodayClassesSection.vue), [upcoming deadline](app/components/dashboard/DeadlinesWidget.vue), and [placeholder cards](app/components/ui/UiPlaceholderCard.vue). The classes section renders [class cards](app/components/dashboard/ClassCard.vue). |
 | UI primitives and theme | [UI components](app/components/ui/), [stylesheet entry](app/assets/styles/main.scss) | The global stylesheet loads the Academic Clarity theme and base styles. Components consume semantic CSS variables. See the [design specification](docs/design/design.md), [styling ADR](docs/architecture/adr/ADR-0001-frontend-styling-architecture.md), and [icon ADR](docs/architecture/adr/ADR-0002-icon-library.md). |
