@@ -1,0 +1,51 @@
+{
+  "schedule": {
+    "title": "時間割",
+    "subtitle": "{month}の学年暦と概要",
+    "loading": "読み込み中...",
+    "calendar": {
+      "previousMonth": "前の月",
+      "nextMonth": "次の月",
+      "addToGoogle": "Googleカレンダーに追加",
+      "events": "予定なし | 予定{n}件 | 予定{n}件",
+      "empty": "この月の予定はありません",
+      "error": "カレンダーを読み込めませんでした",
+      "legend": {
+        "class": "授業",
+        "deadline": "課題",
+        "exam": "試験"
+      }
+    },
+    "classes": {
+      "today": "本日の授業",
+      "onDate": "{date}の授業",
+      "empty": "この日の授業はありません",
+      "error": "授業を読み込めませんでした"
+    },
+    "classCard": {
+      "online": "オンライン",
+      "classroom": "対面",
+      "hybrid": "対面・オンライン",
+      "period": "{period}限",
+      "periodRange": "{first}–{last}限",
+      "onlineMeeting": "オンライン会議",
+      "join": "参加",
+      "joinClass": "参加: {title}",
+      "linkHint": "MoodleのMeet / Zoomリンクを、Googleカレンダーのこの予定にコピーしてください。",
+      "openEvent": "予定を開く"
+    },
+    "deadlines": {
+      "title": "直近の締切",
+      "today": "今日",
+      "empty": "直近の締切はありません",
+      "error": "締切を読み込めませんでした"
+    },
+    "exams": {
+      "title": "試験日程",
+      "planned": "予定",
+      "format": "形式: {format}",
+      "empty": "予定されている試験はありません",
+      "error": "試験日程を読み込めませんでした"
+    }
+  }
+}

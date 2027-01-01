@@ -28,12 +28,24 @@ export default defineNuxtConfig({
       {
         code: 'ja',
         language: 'ja-JP',
-        files: ['ja/common.json', 'ja/nav.json', 'ja/auth.json', 'ja/dashboard.json'],
+        files: [
+          'ja/common.json',
+          'ja/nav.json',
+          'ja/auth.json',
+          'ja/dashboard.json',
+          'ja/schedule.json',
+        ],
       },
       {
         code: 'en',
         language: 'en-US',
-        files: ['en/common.json', 'en/nav.json', 'en/auth.json', 'en/dashboard.json'],
+        files: [
+          'en/common.json',
+          'en/nav.json',
+          'en/auth.json',
+          'en/dashboard.json',
+          'en/schedule.json',
+        ],
       },
     ],
     detectBrowserLanguage: {

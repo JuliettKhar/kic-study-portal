@@ -1,0 +1,74 @@
+<template>
+  <UiCard
+    variant="glass"
+    :title="title"
+    :icon="icon"
+    :icon-tone="iconTone"
+    :aria-busy="status === 'loading'"
+  >
+    <div v-if="status === 'loading'" class="schedule-panel__loading" role="status">
+      <span class="schedule-panel__sr-only">{{ $t('schedule.loading') }}</span>
+      <UiSkeleton width="40%" />
+      <UiSkeleton width="85%" height="1rem" />
+      <UiSkeleton width="60%" />
+    </div>
+    <p
+      v-else-if="status === 'error'"
+      class="schedule-panel__message schedule-panel__message--error"
+      role="alert"
+    >
+      {{ errorText }}
+    </p>
+    <p v-else-if="empty" class="schedule-panel__message">{{ emptyText }}</p>
+    <slot v-else />
+  </UiCard>
+</template>
+
+<script setup lang="ts">
+import type { UiCardIconTone } from '~/components/ui/UiCard.vue'
+
+withDefaults(
+  defineProps<{
+    title: string
+    icon?: string
+    iconTone?: UiCardIconTone
+    status: ScheduleStatus
+    empty: boolean
+    emptyText: string
+    errorText: string
+  }>(),
+  {
+    icon: undefined,
+    iconTone: 'primary',
+  },
+)
+</script>
+
+<style scoped lang="scss">
+.schedule-panel {
+  &__loading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+
+  &__message {
+    margin: 0;
+    color: var(--color-on-surface-muted);
+    font-size: var(--font-size-body-sm);
+
+    &--error {
+      color: var(--color-error-text);
+    }
+  }
+
+  &__sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+</style>

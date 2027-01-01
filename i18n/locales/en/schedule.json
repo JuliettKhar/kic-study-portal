@@ -1,0 +1,51 @@
+{
+  "schedule": {
+    "title": "Class Schedule",
+    "subtitle": "{month} Academic Calendar & Overview",
+    "loading": "Loading...",
+    "calendar": {
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "addToGoogle": "Add to Google Calendar",
+      "events": "no events | {n} event | {n} events",
+      "empty": "No events this month",
+      "error": "Could not load the calendar",
+      "legend": {
+        "class": "Lecture",
+        "deadline": "Assignment",
+        "exam": "Exam"
+      }
+    },
+    "classes": {
+      "today": "Today's Classes",
+      "onDate": "Classes on {date}",
+      "empty": "No classes on this day",
+      "error": "Could not load the classes"
+    },
+    "classCard": {
+      "online": "Online",
+      "classroom": "Classroom",
+      "hybrid": "Classroom + Online",
+      "period": "Period {period}",
+      "periodRange": "Periods {first}–{last}",
+      "onlineMeeting": "Online meeting",
+      "join": "Join",
+      "joinClass": "Join {title}",
+      "linkHint": "Copy the Meet / Zoom link from Moodle into this event in Google Calendar.",
+      "openEvent": "Open the event"
+    },
+    "deadlines": {
+      "title": "Upcoming Deadlines",
+      "today": "Today",
+      "empty": "No upcoming deadlines",
+      "error": "Could not load the deadlines"
+    },
+    "exams": {
+      "title": "Upcoming Exams",
+      "planned": "Planned",
+      "format": "Format: {format}",
+      "empty": "No upcoming exams",
+      "error": "Could not load the exams"
+    }
+  }
+}

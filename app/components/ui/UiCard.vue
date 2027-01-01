@@ -24,9 +24,9 @@
 </template>
 
 <script setup lang="ts">
-/** The two surface levels defined in docs/design/design.md: bordered content, or raised. */
-export type UiCardVariant = 'outlined' | 'raised'
-export type UiCardIconTone = 'primary' | 'error'
+/** Surfaces defined in docs/design/design.md: bordered content, raised, or translucent panel. */
+export type UiCardVariant = 'outlined' | 'raised' | 'glass'
+export type UiCardIconTone = 'primary' | 'error' | 'error-strong' | 'tertiary'
 
 withDefaults(
   defineProps<{
@@ -65,6 +65,15 @@ const titleId = useId()
     box-shadow: var(--shadow-card);
   }
 
+  &--glass {
+    border: 1px solid var(--color-outline-subtle);
+    // No radius token is 16px.
+    border-radius: 1rem;
+    background: color-mix(in srgb, var(--color-surface-lowest) 70%, transparent);
+    box-shadow: var(--shadow-chip);
+    backdrop-filter: blur(5px);
+  }
+
   &__header {
     display: flex;
     align-items: center;
@@ -74,6 +83,11 @@ const titleId = useId()
     margin-bottom: var(--space-md);
     padding-bottom: var(--space-sm);
     border-bottom: 1px solid color-mix(in srgb, var(--color-outline-variant) 30%, transparent);
+  }
+
+  &--glass &__header {
+    padding-bottom: 0;
+    border-bottom: none;
   }
 
   &__title {
@@ -96,6 +110,14 @@ const titleId = useId()
 
     &--error {
       color: var(--color-error);
+    }
+
+    &--error-strong {
+      color: var(--color-error-text);
+    }
+
+    &--tertiary {
+      color: var(--color-tertiary-container);
     }
   }
 

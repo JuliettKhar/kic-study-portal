@@ -6,7 +6,7 @@ Keep only context that is still true. Remove outdated notes instead of collectin
 
 ## Current State
 
-- The Nuxt portal has Google Workspace sign-in and a protected dashboard. The dashboard uses sample class and deadline data and placeholder cards.
+- The Nuxt portal has Google Workspace sign-in, a protected dashboard and a class schedule page. Both pages use sample data, and the dashboard still has placeholder cards. The schedule page is designed for desktop only so far.
 - The Google API client supports scope checks and token refresh. Calendar and Classroom data are planned for student-facing features.
 - Moodle integration and PostgreSQL persistence are planned. Moodle Web Services access remains unconfirmed: do not assume API access exists.
 - Automated application tests have not been introduced. [CI](.github/workflows/ci.yml) runs lint, formatting, type checking, and the production build.
