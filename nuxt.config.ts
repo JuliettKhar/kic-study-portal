@@ -58,6 +58,11 @@ export default defineNuxtConfig({
       // Google Workspace domain allowed to sign in, override with NUXT_AUTH_ALLOWED_DOMAIN.
       allowedDomain: 'st.kic.ac.jp',
     },
+    public: {
+      // Shared KIC class calendar: linked from the schedule page and never read as the student's own.
+      // Override with NUXT_PUBLIC_CLASS_CALENDAR_ID.
+      classCalendarId: 'kic.ac.jp_7ua3vkq97tjm0s5i37cr46bhv0@group.calendar.google.com',
+    },
   },
   $production: {
     hooks: {

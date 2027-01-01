@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { formatJstDate, getMonthWeeks, summarizeDays } from '../../app/utils/schedule.ts'
+import {
+  addDays,
+  addMonths,
+  getJstToday,
+  isDateString,
+  listDays,
+  toJst,
+} from '../../shared/utils/schedule.ts'
+
+test('today follows Japan, not UTC', () => {
+  assert.equal(getJstToday(new Date('2026-12-31T14:59:59Z')), '2026-12-31')
+  assert.equal(getJstToday(new Date('2026-12-31T15:00:00Z')), '2027-01-01')
+  assert.deepEqual(toJst(new Date('2026-11-18T00:20:00Z')), { date: '2026-11-18', time: '09:20' })
+})
+
+test('days and months cross year ends and leap days', () => {
+  assert.equal(addDays('2027-01-01', -1), '2026-12-31')
+  assert.equal(addMonths('2028-01-31', 1), '2028-02-29')
+  assert.equal(addMonths('2027-01-31', 1), '2027-02-28')
+  assert.equal(addMonths('2027-01-15', -1), '2026-12-15')
+  assert.deepEqual(listDays('2026-12-31', '2027-01-02'), ['2026-12-31', '2027-01-01', '2027-01-02'])
+})
+
+test('a month grid starts on Sunday and has four to six weeks', () => {
+  const october = getMonthWeeks('2024-10')
+  assert.equal(october.length, 5)
+  assert.equal(october[0]?.[0], '2024-09-29')
+  assert.equal(getMonthWeeks('2026-02').length, 4)
+  assert.equal(getMonthWeeks('2026-08').length, 6)
+})
+
+test('only existing days written as YYYY-MM-DD are accepted', () => {
+  assert.ok(isDateString('2028-02-29'))
+  for (const value of ['2027-02-29', '2027-13-01', '2027-1-1', '', undefined, ['2027-01-01']]) {
+    assert.equal(isDateString(value), false, String(value))
+  }
+})
+
+test('dates are formatted for the JST day', () => {
+  assert.equal(formatJstDate('2024-10-08', 'en-US', { month: 'short', day: 'numeric' }), 'Oct 8')
+})
+
+test('the calendar counts classes and collects labels per day', () => {
+  const day = { date: '2026-11-18' }
+  const days = summarizeDays({
+    classes: [1, 2].map((id) => ({
+      ...day,
+      id: String(id),
+      startTime: '09:20',
+      endTime: '10:50',
+      delivery: 'online' as const,
+      title: 'x',
+    })),
+    deadlines: [],
+    exams: [],
+    dayEvents: [{ ...day, title: 'スポーツデー' }],
+  })
+  assert.deepEqual(days.get('2026-11-18'), {
+    classes: 2,
+    deadlines: 0,
+    exams: 0,
+    labels: ['スポーツデー'],
+  })
+})

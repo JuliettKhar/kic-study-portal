@@ -118,7 +118,11 @@ Troubleshooting: a redirect to `/login?error=domain` means the account is outsid
 domain — the dev server log prints the rejected and the expected one. An empty
 `NUXT_AUTH_ALLOWED_DOMAIN=` causes it too, as it overrides the default instead of falling back.
 
-Flow and scopes: `docs/architecture/adr/ADR-0003-authentication.md`.
+The class schedule is read from your own Google calendars, so copy a class or two there to see data.
+`NUXT_PUBLIC_CLASS_CALENDAR_ID` overrides the ID of the shared KIC calendar; the default works for everyone.
+
+Flow and scopes: `docs/architecture/adr/ADR-0003-authentication.md`. Schedule source:
+`docs/architecture/adr/ADR-0005-schedule-data-source.md`.
 
 ### 4. Start the development server
 
@@ -206,6 +210,7 @@ Before considering the implementation complete, run:
 
 ```bash
 npm run check
+npm test
 npm run build
 ```
 
@@ -304,7 +309,7 @@ Implementation
   ↓
 Self-review
   ↓
-npm run check + npm run build
+npm run check + npm test + npm run build
   ↓
 AI code review
   ↓
@@ -332,6 +337,7 @@ Merge to main
 | `npm run format:check` | Check formatting                        |
 | `npm run typecheck`    | Run Nuxt / TypeScript type checking     |
 | `npm run check`        | Run lint, formatting, and type checks   |
+| `npm test`             | Run the unit tests in `test/unit/`      |
 | `npm run build`        | Create a production build               |
 | `npm run preview`      | Preview the production build locally    |
 
