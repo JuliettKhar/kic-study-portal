@@ -8,8 +8,6 @@
       "nextMonth": "Next month",
       "addToGoogle": "Add to Google Calendar",
       "events": "no events | {n} event | {n} events",
-      "empty": "No events this month",
-      "error": "Could not load the calendar",
       "legend": {
         "class": "Lecture",
         "deadline": "Assignment",
@@ -19,8 +17,7 @@
     "classes": {
       "today": "Today's Classes",
       "onDate": "Classes on {date}",
-      "empty": "No classes on this day",
-      "error": "Could not load the classes"
+      "empty": "No classes on this day"
     },
     "classCard": {
       "online": "Online",
@@ -32,7 +29,8 @@
       "join": "Join",
       "joinClass": "Join {title}",
       "linkHint": "Copy the Meet / Zoom link from Moodle into this event in Google Calendar.",
-      "openEvent": "Open the event"
+      "openEvent": "Open the event",
+      "linkOnMoodle": "No meeting link yet. Check Moodle."
     },
     "deadlines": {
       "title": "Upcoming Deadlines",
@@ -46,6 +44,17 @@
       "format": "Format: {format}",
       "empty": "No upcoming exams",
       "error": "Could not load the exams"
+    },
+    "notice": {
+      "incomplete": "Some calendars could not be loaded, so classes may be missing.",
+      "noClasses": "No classes found in your calendars this month. Choose \"Add to Google Calendar\" to open the school calendar, and copy the classes you take to your own calendar. They will then appear here.",
+      "grantAccess": "Sign in again and allow access"
+    },
+    "errors": {
+      "scopeMissing": "Access to Google Calendar is not granted.",
+      "rateLimited": "Google is receiving too many requests. Reload the page in a few minutes.",
+      "forbidden": "Google refused access to the calendar.",
+      "unavailable": "Could not load the schedule from Google Calendar. Reload the page in a few minutes."
     }
   }
 }

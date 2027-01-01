@@ -1,23 +1,15 @@
 {
  "marked": "2027-01-01",
- "head": "2f67b27b75cd465adf78470c09ae2a934f0f375c",
+ "head": "0409b9d12795dfae4b6bdfa47010494722487e46",
  "dirty": {
-  "app/assets/styles/themes/_academic-clarity.scss": "f2236945360893f07664d9366092be5baac275da",
-  "app/assets/styles/tokens/_variables.scss": "dccf4c669e4d391e1689e641d18015507103d43e",
-  "app/components/schedule/DayClassesPanel.vue": "e92340f3136e9b5f3f35f38118959255a8c3f72d",
-  "app/components/schedule/DeadlinesPanel.vue": "e911c3f71f5a75defe7d34364b9c534cabdf3751",
-  "app/components/schedule/ExamsPanel.vue": "6b2a54e49095f6de97cfb0871bfc8a256225b97a",
-  "app/components/schedule/MonthCalendar.vue": "886c66acebd19adb00e67aa5734ade981b031fec",
-  "app/components/schedule/ScheduleClassCard.vue": "7d6259dee067fa4e9763fcc2125433158d8b5c6e",
-  "app/components/schedule/SchedulePanel.vue": "6bb72c1f1e141e697de610a37ce873432b3be2ed",
-  "app/components/ui/UiBadge.vue": "6824392a78002ea3cba305ba03b8d038e7c70425",
-  "app/components/ui/UiCard.vue": "945d3da78b64a861cab5bb52063c958e9676ebe4",
-  "app/pages/schedule.vue": "6dccf8e21ec7009646b2a9783845060bf5b3f3cb",
-  "app/utils/navigation.ts": "af271ddb25220faf39690290ba0438ebf9574583",
-  "app/utils/schedule-mock.ts": "07ec19e79d3b0479adcf8fd7a7e1c560e1210f83",
-  "app/utils/schedule.ts": "75735ed51f439e29f723ad7597062d75565149d8",
-  "i18n/locales/en/schedule.json": "f9c755d331d97253bb380487e69c5938a7344c82",
-  "i18n/locales/ja/schedule.json": "fb76e30113840373938c5ab382901619ee512377",
-  "nuxt.config.ts": "e1993be926eefd3424f5823c65395c32ed9e5602"
+  "app/components/schedule/DayClassesPanel.vue": "5514bdc1766257839f61414f8f0875ca6bec9ccb",
+  "app/components/schedule/MonthCalendar.vue": "9763edde44ef7576287d5f20205c554c1bb2c963",
+  "app/components/schedule/ScheduleClassCard.vue": "13dd700b54485738123f2073b540dd660d48f2c7",
+  "app/components/schedule/SchedulePanel.vue": "5e386df6825b43248015d44788bf4bb38f45eaaa",
+  "app/composables/useSchedule.ts": "593b12e319402e5fa3f7b9c1c502221aea4874bf",
+  "app/pages/schedule.vue": "736cf15b79fb8f3b062882a1eaa42654aabf6f7c",
+  "app/utils/schedule-mock.ts": "-",
+  "i18n/locales/en/schedule.json": "db6f11be209dbde60b51e0e3821bbd13710276cc",
+  "i18n/locales/ja/schedule.json": "bea6085ff943455fac3f7d57b067fac866a311e1"
  }
 }

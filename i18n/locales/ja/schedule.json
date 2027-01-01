@@ -8,8 +8,6 @@
       "nextMonth": "次の月",
       "addToGoogle": "Googleカレンダーに追加",
       "events": "予定なし | 予定{n}件 | 予定{n}件",
-      "empty": "この月の予定はありません",
-      "error": "カレンダーを読み込めませんでした",
       "legend": {
         "class": "授業",
         "deadline": "課題",
@@ -19,8 +17,7 @@
     "classes": {
       "today": "本日の授業",
       "onDate": "{date}の授業",
-      "empty": "この日の授業はありません",
-      "error": "授業を読み込めませんでした"
+      "empty": "この日の授業はありません"
     },
     "classCard": {
       "online": "オンライン",
@@ -32,7 +29,8 @@
       "join": "参加",
       "joinClass": "参加: {title}",
       "linkHint": "MoodleのMeet / Zoomリンクを、Googleカレンダーのこの予定にコピーしてください。",
-      "openEvent": "予定を開く"
+      "openEvent": "予定を開く",
+      "linkOnMoodle": "会議リンクはまだありません。Moodleで確認してください。"
     },
     "deadlines": {
       "title": "直近の締切",
@@ -46,6 +44,17 @@
       "format": "形式: {format}",
       "empty": "予定されている試験はありません",
       "error": "試験日程を読み込めませんでした"
+    },
+    "notice": {
+      "incomplete": "一部のカレンダーを読み込めませんでした。時間割が不完全な可能性があります。",
+      "noClasses": "この月の授業はカレンダーに見つかりませんでした。「Googleカレンダーに追加」から学校のカレンダーを開き、履修している授業を自分のカレンダーにコピーすると、ここに表示されます。",
+      "grantAccess": "もう一度ログインしてアクセスを許可する"
+    },
+    "errors": {
+      "scopeMissing": "Googleカレンダーへのアクセスが許可されていません。",
+      "rateLimited": "Googleへのアクセスが集中しています。しばらくしてから再読み込みしてください。",
+      "forbidden": "Googleカレンダーの読み取りが拒否されました。",
+      "unavailable": "Googleカレンダーから時間割を読み込めませんでした。しばらくしてから再読み込みしてください。"
     }
   }
 }

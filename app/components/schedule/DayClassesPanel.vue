@@ -4,7 +4,7 @@
     :status="status"
     :empty="classes.length === 0"
     :empty-text="$t('schedule.classes.empty')"
-    :error-text="$t('schedule.classes.error')"
+    :error-text="errorText"
   >
     <ul class="day-classes">
       <li v-for="item in classes" :key="item.id">
@@ -21,6 +21,8 @@ const props = defineProps<{
   isToday: boolean
   classes: ScheduleClass[]
   status: ScheduleStatus
+  /** Shown when `status` is `error`. */
+  errorText: string
 }>()
 
 const { t, localeProperties } = useI18n()

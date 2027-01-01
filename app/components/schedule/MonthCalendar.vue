@@ -102,14 +102,14 @@
       class="month-calendar__message month-calendar__message--error"
       role="alert"
     >
-      {{ $t('schedule.calendar.error') }}
+      {{ errorText }}
     </p>
     <p v-else-if="status === 'loading'" class="month-calendar__message" role="status">
       {{ $t('schedule.loading') }}
     </p>
-    <p v-else-if="isMonthEmpty" class="month-calendar__message">
-      {{ $t('schedule.calendar.empty') }}
-    </p>
+    <div v-if="$slots.notice" class="month-calendar__message">
+      <slot name="notice" />
+    </div>
 
     <ul class="month-calendar__legend">
       <li v-for="item in LEGEND" :key="item.kind" class="month-calendar__legend-item">
@@ -141,6 +141,8 @@ const props = defineProps<{
   today: string
   days: Map<string, CalendarDaySummary>
   status: ScheduleStatus
+  /** Shown when `status` is `error`. */
+  errorText: string
   /** Public view of the KIC calendar; the button is hidden without it. */
   calendarUrl?: string
 }>()
@@ -191,8 +193,6 @@ const weekdays = computed(() =>
     long: formatJstDate(date, language.value, { weekday: 'long' }),
   })),
 )
-
-const isMonthEmpty = computed(() => !weeks.value.flat().some((day) => day.inMonth && day.summary))
 
 /** The single day reachable with Tab; arrow keys move between the others. */
 const focused = ref(selected.value)

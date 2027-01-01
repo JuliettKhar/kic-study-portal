@@ -19,6 +19,9 @@
     >
       {{ errorText }}
     </p>
+    <p v-else-if="status === 'planned'" class="schedule-panel__message">
+      {{ $t('common.comingSoon') }}
+    </p>
     <p v-else-if="empty" class="schedule-panel__message">{{ emptyText }}</p>
     <slot v-else />
   </UiCard>

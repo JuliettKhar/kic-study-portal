@@ -11,19 +11,33 @@
         v-model:selected="selected"
         :today="today"
         :days="days"
-        status="ready"
-        :calendar-url="KIC_CALENDAR_URL"
-      />
+        :status="visible.status.value"
+        :error-text="getErrorText(visible.errorCode.value)"
+        :calendar-url="calendarUrl"
+      >
+        <template v-if="notice" #notice>
+          <!-- A plain link: sign-in is a server route that redirects to Google. -->
+          <a v-if="notice === 'grantAccess'" class="schedule__link" href="/auth/google">
+            {{ $t('schedule.notice.grantAccess') }}
+          </a>
+          <template v-else-if="notice === 'incomplete'">
+            {{ $t('schedule.notice.incomplete') }}
+          </template>
+          <template v-else>{{ $t('schedule.notice.noClasses') }}</template>
+        </template>
+      </ScheduleMonthCalendar>
 
       <div class="schedule__panels">
         <ScheduleDayClassesPanel
           :date="selected"
           :is-today="selected === today"
           :classes="selectedClasses"
-          status="ready"
+          :status="chosen.status.value"
+          :error-text="getErrorText(chosen.errorCode.value)"
         />
-        <ScheduleDeadlinesPanel :deadlines="schedule.deadlines" :today="today" status="ready" />
-        <ScheduleExamsPanel :exams="schedule.exams" status="ready" />
+        <!-- Deadlines arrive with #18, exams with the course catalog (#58). -->
+        <ScheduleDeadlinesPanel :deadlines="[]" :today="today" status="planned" />
+        <ScheduleExamsPanel :exams="[]" status="planned" />
       </div>
     </div>
   </div>
@@ -34,11 +48,13 @@ definePageMeta({
   middleware: 'auth',
 })
 
-// Public view of the shared KIC calendar. The ID moves to runtime config in #53.
-const KIC_CALENDAR_ID = 'kic.ac.jp_7ua3vkq97tjm0s5i37cr46bhv0@group.calendar.google.com'
-const KIC_CALENDAR_URL = `https://calendar.google.com/calendar/u/0/embed?src=${encodeURIComponent(KIC_CALENDAR_ID)}&ctz=Asia/Tokyo`
-
 const { t, localeProperties } = useI18n()
+
+// Public view of the shared KIC calendar, where the student copies their classes from.
+const { classCalendarId } = useRuntimeConfig().public
+const calendarUrl = classCalendarId
+  ? `https://calendar.google.com/calendar/u/0/embed?src=${encodeURIComponent(classCalendarId)}&ctz=Asia/Tokyo`
+  : undefined
 
 // Shared with the client, so hydration around midnight does not see another day.
 const today = useState('schedule-today', () => getJstToday())
@@ -47,14 +63,42 @@ onUnmounted(() => clearNuxtState('schedule-today'))
 const selected = ref(today.value)
 const month = ref(toMonth(today.value))
 
-const schedule = computed(() => createScheduleMock(today.value))
-const days = computed(() => summarizeDays(schedule.value))
+const visible = useSchedule(month)
+// The selected day keeps its classes while the calendar shows another month.
+const chosen = useSchedule(() => toMonth(selected.value))
+
+const days = computed(() =>
+  summarizeDays({
+    classes: visible.classes.value,
+    dayEvents: visible.dayEvents.value,
+    deadlines: [],
+    exams: [],
+  }),
+)
 
 const selectedClasses = computed(() =>
-  schedule.value.classes
-    .filter((item) => item.date === selected.value)
-    .sort((a, b) => a.startTime.localeCompare(b.startTime)),
+  chosen.classes.value.filter((item) => item.date === selected.value),
 )
+
+const notice = computed(() => {
+  if (visible.errorCode.value === GoogleErrorCode.ScopeMissing) return 'grantAccess'
+  if (visible.status.value !== 'ready') return null
+  if (visible.incomplete.value) return 'incomplete'
+  return visible.classes.value.length === 0 ? 'noClasses' : null
+})
+
+function getErrorText(code: string | undefined): string {
+  switch (code) {
+    case GoogleErrorCode.ScopeMissing:
+      return t('schedule.errors.scopeMissing')
+    case GoogleErrorCode.RateLimited:
+      return t('schedule.errors.rateLimited')
+    case GoogleErrorCode.Forbidden:
+      return t('schedule.errors.forbidden')
+    default:
+      return t('schedule.errors.unavailable')
+  }
+}
 
 const monthLabel = computed(() =>
   formatJstDate(`${month.value}-01`, localeProperties.value.language ?? 'ja-JP', {
@@ -95,6 +139,16 @@ useHead({ title: () => `${t('schedule.title')} | ${t('common.brandTitle')}` })
     font-family: var(--font-ui);
     font-size: var(--font-size-body-lg);
     line-height: 1.75rem;
+  }
+
+  &__link {
+    color: var(--color-primary);
+    font-weight: 600;
+
+    &:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
   }
 
   // Figma columns at 1280px: 559px and 393px.

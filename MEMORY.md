@@ -6,10 +6,10 @@ Keep only context that is still true. Remove outdated notes instead of collectin
 
 ## Current State
 
-- The Nuxt portal has Google Workspace sign-in, a protected dashboard and a class schedule page. Both pages use sample data, and the dashboard still has placeholder cards. The schedule page is designed for desktop only so far.
-- The Google API client supports scope checks and token refresh. Calendar and Classroom data are planned for student-facing features.
+- The Nuxt portal has Google Workspace sign-in, a protected dashboard and a class schedule page. The schedule reads classes from the student's own Google calendars; its deadline and exam panels are not connected yet. The dashboard uses sample data and placeholder cards. The schedule page is designed for desktop only so far.
+- The Google API client supports scope checks and token refresh. Classroom data is planned for student-facing features.
 - Moodle integration and PostgreSQL persistence are planned. Moodle Web Services access remains unconfirmed: do not assume API access exists.
-- Automated application tests have not been introduced. [CI](.github/workflows/ci.yml) runs lint, formatting, type checking, and the production build.
+- Unit tests in `test/unit/` cover the schedule mapping and run in Node's built-in test runner; there are no component or browser tests. Test files are not type-checked, because `@types/node` is not installed. [CI](.github/workflows/ci.yml) runs lint, formatting, type checking, unit tests, and the production build.
 
 ## Constraints and Open Questions
 

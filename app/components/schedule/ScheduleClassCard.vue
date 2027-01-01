@@ -45,15 +45,18 @@
       </UiButton>
 
       <p v-else-if="isRemote" class="schedule-class__hint">
-        {{ $t('schedule.classCard.linkHint') }}
-        <a
-          v-if="eventUrl"
-          class="schedule-class__hint-link"
-          :href="eventUrl"
-          target="_blank"
-          rel="noopener noreferrer"
-          >{{ $t('schedule.classCard.openEvent') }}</a
-        >
+        <template v-if="eventUrl">
+          {{ $t('schedule.classCard.linkHint') }}
+          <a
+            class="schedule-class__hint-link"
+            :href="eventUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            >{{ $t('schedule.classCard.openEvent') }}</a
+          >
+        </template>
+        <!-- A subscribed calendar cannot be edited, so there is nowhere to paste the link. -->
+        <template v-else>{{ $t('schedule.classCard.linkOnMoodle') }}</template>
       </p>
     </div>
   </article>
