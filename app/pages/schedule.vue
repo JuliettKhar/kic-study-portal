@@ -55,8 +55,8 @@
           <ScheduleNotice :notice="notice" />
         </template>
       </ScheduleMonthCalendar>
-      <!-- Below the calendar on desktop, after the day's classes on narrower screens. Like the
-           calendars, both are rendered and CSS shows one. -->
+      <!-- Below the calendar on desktop, the last card on narrower screens. Like the calendars,
+           both are rendered and CSS shows one. -->
       <ScheduleExport
         class="schedule__export schedule__export--desktop"
         :status="exportStatus"
@@ -72,11 +72,6 @@
           :status="chosen.status.value"
           :error-text="getErrorText(chosen.errorCode.value)"
         />
-        <ScheduleExport
-          class="schedule__export schedule__export--narrow"
-          :status="exportStatus"
-          @download="downloadSchedule"
-        />
         <ScheduleDeadlinesPanel
           :deadlines="deadlines"
           :today="today"
@@ -87,6 +82,11 @@
         />
         <!-- Exams arrive with the course catalog (#58). -->
         <ScheduleExamsPanel :exams="[]" status="planned" />
+        <ScheduleExport
+          class="schedule__export schedule__export--narrow"
+          :status="exportStatus"
+          @download="downloadSchedule"
+        />
       </div>
     </div>
   </div>
