@@ -59,6 +59,7 @@
 
 <script setup lang="ts">
 const { user, clear } = useUserSession()
+const nuxtApp = useNuxtApp()
 
 const root = useTemplateRef('root')
 const trigger = useTemplateRef('trigger')
@@ -95,6 +96,11 @@ onMounted(() => document.addEventListener('pointerdown', onDocumentPointerDown))
 onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocumentPointerDown))
 
 async function signOut() {
+  closeAndFocusTrigger()
+  const attempt = { isRefused: false }
+  await nuxtApp.callHook('portal:sign-out', attempt)
+  if (attempt.isRefused) return
+
   await clear()
   await navigateTo('/login')
 }

@@ -21,7 +21,8 @@ function toFailure(code: string | undefined): SaveFailure {
  * place that loads and stores the selection; to be called in the setup of a page.
  */
 export function useCourseSelection() {
-  const { $api } = useNuxtApp()
+  const nuxtApp = useNuxtApp()
+  const { $api } = nuxtApp
   const getOwnerHeader = useOwnerHeader()
 
   const saved = ref<CourseSelection[]>([])
@@ -160,6 +161,16 @@ export function useCourseSelection() {
       return to.fullPath
     }
   })
+
+  // Signing out ends the session before it leaves the page, so the question comes first.
+  let removeHook: (() => void) | undefined
+  onMounted(() => {
+    removeHook = nuxtApp.hook('portal:sign-out', async (attempt) => {
+      if (request.value === 'saving') await running
+      if (hasUnsavedChanges.value && !(await askToLeave())) attempt.isRefused = true
+    })
+  })
+  onBeforeUnmount(() => removeHook?.())
 
   // Closing and reloading the tab: the browser asks in its own words.
   function onBeforeUnload(event: BeforeUnloadEvent) {
