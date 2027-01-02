@@ -29,6 +29,13 @@
           <a v-if="status === 'scopeMissing'" class="schedule-export__link" href="/auth/google">
             {{ $t('schedule.notice.grantAccess') }}
           </a>
+          <NuxtLink
+            v-else-if="status === 'error' || status === 'empty'"
+            class="schedule-export__link"
+            to="/settings/courses"
+          >
+            {{ $t('common.myCourses') }}
+          </NuxtLink>
         </p>
       </div>
     </template>
