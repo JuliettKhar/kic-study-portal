@@ -140,6 +140,9 @@ The application will be available at:
 revoked access and the redirect to `/login`. The page is removed from production builds and its
 API (`/api/debug/google`) answers 404 there. Steps and expected results: issue #37, "Manual testing".
 
+`/api/debug/kic-classes?year=2026` downloads the shared KIC class calendar of an academic year as JSON:
+title, start and end of every event. Sign in first. It answers 404 in production builds. Do not commit the file.
+
 ---
 
 ## Development Workflow
@@ -334,7 +337,7 @@ Why it is a file: `docs/architecture/adr/ADR-0006-course-catalog.md`.
 
 1. **Days and periods: compare them with the [KIC class calendar](https://calendar.google.com/calendar/embed?src=kic.ac.jp_7ua3vkq97tjm0s5i37cr46bhv0%40group.calendar.google.com&ctz=Asia%2FTokyo), not with Notion.**
    The Notion database has one list of periods for both tracks, and it is out of date. Search the calendar for each
-   syllabus number or course code:
+   syllabus number or course code, or download the year with `/api/debug/kic-classes` (see "Debug tools"):
    - a class that starts in period 5 or later belongs to the night track (`weekdaysNight`, `periodsNight`), any other
      to the day track (`weekdaysDay`, `periodsDay`);
    - a track has at least four classes; fewer are single classes moved to another time, not a track of their own;

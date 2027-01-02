@@ -92,6 +92,7 @@ flowchart TD
 | `GET /api/courses` | [Course list handler](server/api/courses/index.get.ts) | Every course of the catalog. Requires a session. |
 | `GET /api/courses/[syllabusNumber]` | [Course handler](server/api/courses/[syllabusNumber].get.ts) | One course by syllabus number or, failing that, course code. Requires a session; an unknown course is 404 `course_not_found`. |
 | `GET /api/debug/google` | [Google debug handler](server/api/debug/google.get.ts) | Authenticated development endpoint for Google user info, refresh, and scope checks. Can modify the caller's session. Returns 404 outside development. |
+| `GET /api/debug/kic-classes?year` | [Class calendar export](server/api/debug/kic-classes.get.ts) | Development download of the shared KIC calendar for one academic year, to check the course catalog. Requires a session and the Calendar scope. Returns 404 outside development. |
 
 Nuxt Auth Utils supplies the session read and clear endpoints. App calls to its own API can use [`$api`](app/plugins/google-api.ts), which forwards the session cookie during SSR and redirects to sign-in on a 401.
 

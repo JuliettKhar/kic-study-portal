@@ -1,5 +1,7 @@
 {
  "marked": "2027-01-02",
- "head": "4ab1b700ae858f30b00128be445337a3293d3cc2",
- "dirty": {}
+ "head": "e487290775558bf544cd68f4726de02c2779a561",
+ "dirty": {
+  "server/api/debug/kic-classes.get.ts": "52e49e4d2016094a6b158fc926be41c0de3d1e03"
+ }
 }
