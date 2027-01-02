@@ -5,6 +5,8 @@
  */
 import type { ScheduleResponse } from '../../shared/utils/schedule.ts'
 import { addDays } from '../../shared/utils/schedule.ts'
+import { fetchAllPages, isSessionLost } from './google-pages.ts'
+import type { FetchGoogle } from './google-pages.ts'
 import {
   mapEvents,
   mergeClasses,
@@ -18,33 +20,14 @@ import type { DateRange, StudentCalendar } from './schedule-mapper.ts'
 import { applySelection } from './selected-classes.ts'
 import type { SelectedCourse } from './selected-classes.ts'
 
-type Query = Record<string, string | number | boolean | undefined>
-export type FetchGoogle = (url: string, options: { query: Query }) => Promise<unknown>
-
 const CALENDAR_API = 'https://www.googleapis.com/calendar/v3'
-/** Far above any real calendar; stops a response that never ends its pages. */
-const MAX_PAGES = 20
-
-async function fetchAll(
+function fetchAll(
   fetchGoogle: FetchGoogle,
   url: string,
   kind: string,
-  query: Query,
+  query: Record<string, string | number | boolean>,
 ): Promise<unknown[]> {
-  const all: unknown[] = []
-  let pageToken: string | undefined
-
-  for (let page = 0; page < MAX_PAGES; page++) {
-    const { items, nextPageToken } = readPage(
-      await fetchGoogle(url, { query: { ...query, pageToken } }),
-      kind,
-    )
-    all.push(...items)
-    if (!nextPageToken) return all
-    pageToken = nextPageToken
-  }
-
-  throw new Error('Too many pages in a calendar response')
+  return fetchAllPages(fetchGoogle, url, query, (payload) => readPage(payload, kind))
 }
 
 function fetchEvents(fetchGoogle: FetchGoogle, calendar: StudentCalendar, range: DateRange) {
@@ -63,13 +46,6 @@ function fetchEvents(fetchGoogle: FetchGoogle, calendar: StudentCalendar, range:
       fields:
         'kind,nextPageToken,items(status,eventType,summary,description,location,start,end,htmlLink,hangoutLink,conferenceData/entryPoints(entryPointType,uri))',
     },
-  )
-}
-
-/** A lost Google session has already ended the student's session, so the others cannot help. */
-function isSessionLost(error: unknown): boolean {
-  return (
-    typeof error === 'object' && error !== null && 'statusCode' in error && error.statusCode === 401
   )
 }
 
