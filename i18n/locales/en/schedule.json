@@ -14,7 +14,7 @@
       },
       "deadlines": {
         "label": "Deadlines",
-        "text": "Assignments in Google Classroom that you have not submitted. Moodle is not included."
+        "text": "Google Classroom assignments with a due date that you have not submitted. Overdue ones stay for 7 days. Moodle is not included."
       },
       "readOnly": "The portal only reads this information. It never changes your calendar or assignments."
     },

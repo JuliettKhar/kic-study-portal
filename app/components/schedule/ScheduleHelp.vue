@@ -98,6 +98,8 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped lang="scss">
+@use '~/assets/styles/tokens/breakpoints' as bp;
+
 // Not positioned itself: the panel lines up with the nearest positioned parent, so that it stays on
 // the screen wherever the icon is.
 .schedule-help {
@@ -118,6 +120,13 @@ onBeforeUnmount(() => {
     font-size: 0.9375rem;
     cursor: pointer;
 
+    // The subtitle beside it is smaller on a tablet.
+    @media (min-width: bp.$mobile) and (max-width: bp.$tablet - 0.02px) {
+      margin-block: -0.4rem;
+      padding: 0.4rem;
+      font-size: 0.75rem;
+    }
+
     &:hover,
     &[aria-expanded='true'] {
       color: var(--color-primary);
@@ -136,7 +145,8 @@ onBeforeUnmount(() => {
     // Above the cards, below the bars of the layout.
     z-index: 4;
     width: 24rem;
-    max-width: calc(100vw - 2 * var(--space-md));
+    // As wide as the content of the page at most, also with enlarged text.
+    max-width: calc(100vw - var(--app-sidebar-width, 0px) - 2 * var(--space-lg));
     padding: var(--space-md);
     border: 1px solid var(--color-outline-subtle);
     border-radius: var(--radius-lg);
@@ -145,6 +155,10 @@ onBeforeUnmount(() => {
     font-family: var(--font-ui);
     font-size: var(--font-size-body-sm);
     line-height: 1.25rem;
+
+    @media (max-width: bp.$mobile - 0.02px) {
+      max-width: calc(100vw - 2 * var(--space-md));
+    }
   }
 
   &__title {
