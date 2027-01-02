@@ -5,6 +5,7 @@ import {
   getPeriods,
   getRoom,
   mapEvents,
+  mergeClasses,
   parseClassTitle,
 } from '../../server/utils/schedule-mapper.ts'
 
@@ -22,9 +23,10 @@ const hybridEvent = {
   end: { dateTime: '2026-11-18T12:30:00+09:00' },
 }
 
-test('class titles are split into number, course and teacher', () => {
+test('class titles are split into number, code, course and teacher', () => {
   assert.deepEqual(parseClassTitle('1290 M42: ビジネスプロセス演習 / 二見'), {
     syllabusNumber: '1290',
+    courseCode: 'M42',
     title: 'ビジネスプロセス演習',
     teacher: '二見',
   })
@@ -32,16 +34,54 @@ test('class titles are split into number, course and teacher', () => {
   assert.equal(parseClassTitle('1301 S10：データベース／佐藤')?.teacher, '佐藤')
   assert.deepEqual(parseClassTitle('1301 S10: データベース'), {
     syllabusNumber: '1301',
+    courseCode: 'S10',
     title: 'データベース',
   })
 
+  // Students may leave out the syllabus number.
+  assert.deepEqual(parseClassTitle('M42: ビジネスプロセス演習'), {
+    syllabusNumber: undefined,
+    courseCode: 'M42',
+    title: 'ビジネスプロセス演習',
+  })
+
   // A slash inside a course name is not a teacher.
-  assert.deepEqual(parseClassTitle('1301 S10: TCP/IP'), { syllabusNumber: '1301', title: 'TCP/IP' })
+  assert.deepEqual(parseClassTitle('1301 S10: TCP/IP'), {
+    syllabusNumber: '1301',
+    courseCode: 'S10',
+    title: 'TCP/IP',
+  })
   assert.equal(parseClassTitle('1301 S10: TCP/IP / 山田')?.title, 'TCP/IP')
   assert.equal(parseClassTitle('1301 S10: データベース/佐藤')?.teacher, '佐藤')
 
-  for (const title of ['【春】中間審査発表会', '秋1期', 'Dentist 10:00', '']) {
+  for (const title of ['Sports day', 'Meeting: room 5', 'AB12: note', 'Dentist 10:00', '']) {
     assert.equal(parseClassTitle(title), null, title)
+  }
+})
+
+test('a class without the syllabus number is the same class as the one with it', () => {
+  const own = { ...hybridEvent, summary: 'G31: ICT概論', description: undefined }
+  const mine = mapEvents([own], primary, range)
+  const teachers = mapEvents([hybridEvent], subscribed, range)
+
+  assert.equal(mine.classes.length, 1)
+  assert.deepEqual(mine.dayEvents, [])
+  assert.equal(mergeClasses([...mine.classes, ...teachers.classes]).length, 1)
+})
+
+test('a title without the number is not trusted in a calendar of someone else', () => {
+  const event = { ...hybridEvent, summary: 'B12: private note' }
+  assert.deepEqual(mapEvents([event], subscribed, range), { classes: [], dayEvents: [] })
+})
+
+test('two groups of one course at the same time are both kept', () => {
+  const titles = ['G31: ICT概論', '1227 G31: ICT概論 / 二見', '1228 G31: ICT概論 / 佐藤']
+  const events = titles.map((summary) => ({ ...hybridEvent, summary }))
+
+  for (const order of [events, events.toReversed()]) {
+    const ids = mergeClasses(mapEvents(order, primary, range).classes).map(({ id }) => id)
+    assert.equal(ids.length, 2)
+    assert.equal(new Set(ids).size, 2)
   }
 })
 

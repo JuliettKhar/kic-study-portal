@@ -29,9 +29,12 @@ export interface DateRange {
   to: string
 }
 
-/** A class with the key that identifies the same session in several calendars. */
+/** A class with what identifies the same session in several calendars. */
 export interface ClassCandidate {
+  /** Course code, day and start time. */
   key: string
+  /** Tells apart two groups of one course at the same time; may be missing in a student's event. */
+  syllabusNumber?: string
   item: ScheduleClass
 }
 
@@ -49,8 +52,11 @@ const PERIODS = [
 /** Start times vary by some minutes, so a class slightly touching a period does not take it. */
 const MIN_PERIOD_OVERLAP_MIN = 30
 
-/** `1290 M42: ビジネスプロセス演習 / 二見`; the part after the colon is split separately. */
-const CLASS_TITLE = /^\s*(\d{4})\s+([A-Z]\d{2})\s*[:：]\s*(.+?)\s*$/
+/**
+ * `1290 M42: ビジネスプロセス演習 / 二見`; the part after the colon is split separately.
+ * The syllabus number may be missing in a student's own event: `M42: ビジネスプロセス演習`.
+ */
+const CLASS_TITLE = /^\s*(?:(\d{4})\s+)?([A-Z]\d{2})\s*[:：]\s*(.+?)\s*$/
 /** All-day markers such as `秋1期`; they span weeks and are not events of a day. */
 const TERM_MARKER = /^[春秋]\s*\d\s*期$/
 /** Entries Google creates for its own features; they are not events the student attends. */
@@ -120,11 +126,11 @@ function splitTeacher(text: string): { title: string; teacher?: string } {
 
 export function parseClassTitle(
   summary: string,
-): { syllabusNumber: string; title: string; teacher?: string } | null {
+): { syllabusNumber?: string; courseCode: string; title: string; teacher?: string } | null {
   const match = CLASS_TITLE.exec(summary)
-  if (!match?.[1] || !match[3]) return null
+  if (!match?.[2] || !match[3]) return null
 
-  return { syllabusNumber: match[1], ...splitTeacher(match[3]) }
+  return { syllabusNumber: match[1], courseCode: match[2], ...splitTeacher(match[3]) }
 }
 
 function toMinutes(time: string): number {
@@ -238,7 +244,9 @@ function toClass(event: unknown, calendar: StudentCalendar): ClassCandidate | nu
   const course = parseClassTitle(readString(event, 'summary') ?? '')
   const startsAt = readInstant(event, 'start')
   const endsAt = readInstant(event, 'end')
-  if (!course || !startsAt || !endsAt || endsAt <= startsAt) return null
+  // Without the number a title is less certain, and a teacher's `B12: ...` may be private.
+  if (!course || (!course.syllabusNumber && !calendar.isEditable)) return null
+  if (!startsAt || !endsAt || endsAt <= startsAt) return null
 
   const start = toJst(startsAt)
   const end = toJst(endsAt)
@@ -249,12 +257,13 @@ function toClass(event: unknown, calendar: StudentCalendar): ClassCandidate | nu
   const description = readString(event, 'description')
   const meetingUrl = getMeetingUrl(event)
   const delivery = getDelivery(location, description, meetingUrl !== undefined)
-  const key = `${course.syllabusNumber}-${start.date}-${start.time}`
+  const session = `${start.date}-${start.time}`
 
   return {
-    key,
+    key: `${course.courseCode}-${session}`,
+    syllabusNumber: course.syllabusNumber,
     item: {
-      id: key,
+      id: `${course.syllabusNumber ?? course.courseCode}-${session}`,
       date: start.date,
       periods: getPeriods(start.time, end.time),
       startTime: start.time,
@@ -327,16 +336,28 @@ function getWeight(item: ScheduleClass): number {
   return (item.meetingUrl ? 2 : 0) + (item.eventUrl ? 1 : 0)
 }
 
+function isSameSession(a: ClassCandidate, b: ClassCandidate): boolean {
+  const hasOtherNumber =
+    a.syllabusNumber && b.syllabusNumber && a.syllabusNumber !== b.syllabusNumber
+  return a.key === b.key && !hasOtherNumber
+}
+
 /** One entry per session when a class is both copied and subscribed to, ordered by time. */
 export function mergeClasses(candidates: ClassCandidate[]): ScheduleClass[] {
-  const sessions = new Map<string, ScheduleClass>()
+  const sessions: ClassCandidate[] = []
 
-  for (const { key, item } of candidates) {
-    const known = sessions.get(key)
-    if (!known || getWeight(item) > getWeight(known)) sessions.set(key, item)
+  for (const candidate of candidates) {
+    const known = sessions.find((session) => isSameSession(session, candidate))
+
+    if (!known) {
+      sessions.push({ ...candidate })
+      continue
+    }
+    known.syllabusNumber ??= candidate.syllabusNumber
+    if (getWeight(candidate.item) > getWeight(known.item)) known.item = candidate.item
   }
 
-  return [...sessions.values()].sort((a, b) =>
-    `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`),
-  )
+  return sessions
+    .map(({ item }) => item)
+    .sort((a, b) => `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`))
 }
