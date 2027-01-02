@@ -61,6 +61,7 @@ definePageMeta({
 })
 
 const { t, locale } = useI18n()
+useAccountCheck()
 
 const { courses, status, refresh } = useCourses()
 const {

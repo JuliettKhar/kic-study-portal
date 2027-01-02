@@ -98,6 +98,7 @@ definePageMeta({
 })
 
 const { t, locale, localeProperties } = useI18n()
+useAccountCheck()
 
 // Public view of the shared KIC calendar, where the student copies their classes from.
 const { classCalendarId } = useRuntimeConfig().public
