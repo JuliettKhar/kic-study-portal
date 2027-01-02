@@ -143,5 +143,13 @@ const titleId = useId()
       font-size: 0.9375rem;
     }
   }
+
+  // Enlarged text on a phone (`rem` is the browser's text size): beside the actions the title would
+  // leave the card on the left, where it cannot be scrolled to.
+  @media (max-width: 18rem) {
+    &--glass &__header {
+      flex-wrap: wrap;
+    }
+  }
 }
 </style>
