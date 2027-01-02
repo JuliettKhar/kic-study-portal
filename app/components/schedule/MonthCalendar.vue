@@ -78,6 +78,7 @@
               @click="selectDay(day.date)"
             >
               <span class="month-calendar__number">{{ day.number }}</span>
+              <UiSkeleton v-if="status === 'loading'" width="60%" height="0.375rem" />
               <span v-if="day.dots.length" class="month-calendar__dots">
                 <span
                   v-for="dot in day.dots"
@@ -104,7 +105,7 @@
     >
       {{ errorText }}
     </p>
-    <p v-else-if="status === 'loading'" class="month-calendar__message" role="status">
+    <p v-else-if="status === 'loading'" class="month-calendar__sr-only" role="status">
       {{ $t('schedule.loading') }}
     </p>
     <div v-if="$slots.notice" class="month-calendar__message">
@@ -443,7 +444,7 @@ async function onKeydown(event: KeyboardEvent) {
   }
 
   &__dot--deadline {
-    background: var(--color-tertiary-container);
+    background: var(--color-warning);
   }
 
   &__dot--exam {
@@ -481,6 +482,17 @@ async function onKeydown(event: KeyboardEvent) {
     &--error {
       color: var(--color-error-text);
     }
+  }
+
+  // The skeleton in the cells is silent, so the state is still announced.
+  &__sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   &__legend {

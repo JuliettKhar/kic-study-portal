@@ -44,6 +44,8 @@
 </template>
 
 <script setup lang="ts">
+import type { ScheduleCache } from '~/composables/useSchedule'
+
 definePageMeta({
   middleware: 'auth',
 })
@@ -63,9 +65,10 @@ onUnmounted(() => clearNuxtState('schedule-today'))
 const selected = ref(today.value)
 const month = ref(toMonth(today.value))
 
-const visible = useSchedule(month)
+const loadedMonths: ScheduleCache = shallowReactive(new Map())
+const visible = useSchedule(month, loadedMonths)
 // The selected day keeps its classes while the calendar shows another month.
-const chosen = useSchedule(() => toMonth(selected.value))
+const chosen = useSchedule(() => toMonth(selected.value), loadedMonths)
 
 const days = computed(() =>
   summarizeDays({
