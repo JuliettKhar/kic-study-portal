@@ -79,6 +79,19 @@
       "rateLimited": "Google is receiving too many requests. Reload the page in a few minutes.",
       "forbidden": "Google refused access to the calendar.",
       "unavailable": "Could not load the schedule from Google Calendar. Reload the page in a few minutes."
+    },
+    "export": {
+      "title": "Add classes to your calendar app",
+      "content": "Download the classes of your selected courses, from today to March 31, as an .ics file.",
+      "snapshot": "The file does not update itself. Import it into a separate calendar, so that it is easy to delete later.",
+      "download": "Download .ics",
+      "retry": "Try again",
+      "loading": "Preparing the file...",
+      "done": "Downloaded.",
+      "doneIncomplete": "Downloaded, but some of your own calendars could not be loaded. Meeting links may be missing.",
+      "empty": "The school calendar has no classes of your selected courses until March 31.",
+      "noCourses": "To download your classes, first select the courses you take.",
+      "error": "The file could not be created. The school's class calendar may not have loaded."
     }
   }
 }

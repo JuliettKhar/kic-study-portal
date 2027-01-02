@@ -55,6 +55,13 @@
           <ScheduleNotice :notice="notice" />
         </template>
       </ScheduleMonthCalendar>
+      <!-- Below the calendar on desktop, after the day's classes on narrower screens. Like the
+           calendars, both are rendered and CSS shows one. -->
+      <ScheduleExport
+        class="schedule__export schedule__export--desktop"
+        :status="exportStatus"
+        @download="downloadSchedule"
+      />
 
       <div class="schedule__panels">
         <ScheduleDayClassesPanel
@@ -64,6 +71,11 @@
           :term="selectedTerm"
           :status="chosen.status.value"
           :error-text="getErrorText(chosen.errorCode.value)"
+        />
+        <ScheduleExport
+          class="schedule__export schedule__export--narrow"
+          :status="exportStatus"
+          @download="downloadSchedule"
         />
         <ScheduleDeadlinesPanel
           :deadlines="deadlines"
@@ -185,6 +197,12 @@ const selectedClasses = computed(() =>
 /** Not known between two terms, or when the shared calendar could not be read. */
 const selectedTerm = computed(() => findTerm(chosen.terms.value, selected.value))
 
+const { status: downloadStatus, download: downloadSchedule } = useScheduleExport()
+/** Without selected courses a download cannot work, so the hint is there before the first click. */
+const exportStatus = computed(() =>
+  visible.hasSelectedCourses.value === false ? 'noCourses' : downloadStatus.value,
+)
+
 const notice = computed(() => {
   if (visible.errorCode.value === GoogleErrorCode.ScopeMissing) return 'grantAccess'
   if (visible.status.value !== 'ready') return null
@@ -233,7 +251,8 @@ useHead({ title: () => `${t('schedule.title')} | ${t('common.brandTitle')}` })
   &__week,
   &__month,
   &__heading-en,
-  & &__google {
+  & &__google,
+  & &__export--narrow {
     display: none;
   }
 
@@ -258,11 +277,15 @@ useHead({ title: () => `${t('schedule.title')} | ${t('common.brandTitle')}` })
   &__grid {
     display: grid;
     grid-template-columns: minmax(0, 1.425fr) minmax(0, 1fr);
+    // The second row takes the rest, so that a long right column leaves no gap in the left one.
+    grid-template-rows: auto 1fr;
     gap: var(--space-lg);
     align-items: start;
   }
 
   &__panels {
+    grid-row: 1 / span 2;
+    grid-column: 2;
     display: flex;
     flex-direction: column;
     gap: var(--space-lg);
@@ -313,14 +336,26 @@ useHead({ title: () => `${t('schedule.title')} | ${t('common.brandTitle')}` })
     }
 
     &__grid {
+      grid-template-rows: none;
       grid-template-columns: minmax(0, 1fr);
     }
 
+    & &__export--desktop {
+      display: none;
+    }
+
+    & &__export--narrow {
+      display: block;
+    }
+
     &__panels {
+      grid-row: auto;
+      grid-column: auto;
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
 
-      > :first-child {
+      > :first-child,
+      > .schedule__export {
         grid-column: 1 / -1;
       }
     }

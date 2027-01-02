@@ -56,6 +56,8 @@ export function useSchedule(month: MaybeRefOrGetter<string>, cache: ScheduleCach
     dayEvents: computed(() => response.value?.dayEvents ?? []),
     terms: computed(() => response.value?.terms ?? []),
     incomplete: computed(() => response.value?.incomplete ?? false),
+    /** `undefined` until the month is loaded. */
+    hasSelectedCourses: computed(() => response.value?.hasSelectedCourses),
     status: computed((): ScheduleStatus => {
       // A failed refresh keeps the classes that are already on the page.
       if (response.value) return 'ready'
