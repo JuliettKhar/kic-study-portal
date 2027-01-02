@@ -14,6 +14,9 @@ export interface CourseSelection {
   track: CourseTrack | null
 }
 
+/** `data.code` of the 400 answer when a selection cannot be stored. */
+export const INVALID_SELECTION_CODE = 'courses_invalid_selection'
+
 export interface CourseTimetable {
   weekdays: Weekday[]
   periods: SchedulePeriods

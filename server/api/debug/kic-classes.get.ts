@@ -10,11 +10,6 @@ import { readPage } from '../../utils/schedule-mapper'
 /** Far above one year of classes; stops a response that never ends its pages. */
 const MAX_PAGES = 20
 
-function getAcademicYear(): number {
-  const today = getJstToday()
-  return Number(today.slice(0, 4)) - (today.slice(5, 7) < '04' ? 1 : 0)
-}
-
 export default defineEventHandler(async (event) => {
   // Statically false in production builds, so the rest of the handler is dropped.
   if (!import.meta.dev) {
@@ -23,7 +18,7 @@ export default defineEventHandler(async (event) => {
 
   await requireGoogleScope(event, GoogleScope.Calendar)
 
-  const { year: requested = String(getAcademicYear()) } = getQuery(event)
+  const { year: requested = String(getAcademicYear(getJstToday())) } = getQuery(event)
   if (typeof requested !== 'string' || !/^20\d{2}$/.test(requested)) {
     throw createError({ statusCode: 400, statusMessage: 'Invalid year' })
   }

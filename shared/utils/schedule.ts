@@ -80,6 +80,11 @@ export function getJstToday(now: Date = new Date()): string {
   return toJst(now).date
 }
 
+/** Academic year of a day: April 1 – March 31. */
+export function getAcademicYear(date: string): number {
+  return Number(date.slice(0, 4)) - (date.slice(5, 7) < '04' ? 1 : 0)
+}
+
 /** `YYYY-MM` of a day. */
 export function toMonth(date: string): string {
   return date.slice(0, 7)
