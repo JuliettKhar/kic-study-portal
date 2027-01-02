@@ -63,6 +63,14 @@
       "missing": "No longer in the course catalog, so it does not affect your schedule.",
       "chooseTrack": "Choose day or night to show this course in your schedule."
     },
+    "overlaps": {
+      "title": "Some classes overlap",
+      "pair": "{first} and {second}",
+      "time": "{term}, {days}, {periods}",
+      "note": "You can still save your selection.",
+      "count": "no overlaps | {n} overlap | {n} overlaps",
+      "unchecked": "Not checked for overlaps with other courses."
+    },
     "catalog": {
       "title": "Add from the course catalog",
       "description": "Search by course name, syllabus number or course code.",

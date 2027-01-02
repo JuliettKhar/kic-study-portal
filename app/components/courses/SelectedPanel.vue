@@ -9,6 +9,9 @@
     </h2>
     <p class="selected-panel__description">{{ $t('courses.selected.description') }}</p>
 
+    <!-- Before the list, in the flow of the page: many warnings push the list down, never cover it. -->
+    <CoursesOverlapWarnings :overlaps="isLoading ? [] : check.overlaps" />
+
     <div v-if="isLoading" class="selected-panel__list" role="status">
       <span class="selected-panel__sr-only">{{ $t('courses.selected.loading') }}</span>
       <div v-for="n in 2" :key="n" class="selected-panel__item">
@@ -70,17 +73,24 @@
             {{ $t('courses.selected.chooseTrack') }}
           </p>
         </div>
+
+        <p v-if="item.isUnchecked" class="selected-panel__unchecked">
+          <Icon name="lucide:circle-help" aria-hidden="true" />
+          {{ $t('courses.overlaps.unchecked') }}
+        </p>
       </li>
     </ul>
   </UiCard>
 </template>
 
 <script setup lang="ts">
+import type { OverlapCheck } from '#shared/utils/course-overlaps'
 import type { Course } from '#shared/utils/courses'
 
 const props = defineProps<{
   courses: Course[]
   selection: readonly CourseSelection[]
+  check: OverlapCheck
   status: 'loading' | 'error' | 'ready'
   catalogStatus: 'loading' | 'error' | 'ready'
 }>()
@@ -112,6 +122,7 @@ const items = computed(() =>
       needsTrack: course !== undefined && onlyTrack === undefined,
       // The catalog can have changed since the course was saved.
       track: onlyTrack === undefined ? track : onlyTrack,
+      isUnchecked: props.check.unchecked.includes(syllabusNumber),
     }
   }),
 )
@@ -258,8 +269,19 @@ function retry() {
     background: var(--color-surface-lowest);
   }
 
-  &__track {
+  &__track,
+  &__unchecked {
     grid-column: 1 / -1;
+  }
+
+  &__unchecked {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    margin: 0;
+    color: var(--color-on-surface-variant);
+    font-size: var(--font-size-body-xs);
+    line-height: 1.125rem;
   }
 
   &__remove {

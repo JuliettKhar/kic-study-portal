@@ -19,7 +19,13 @@
       <p class="my-courses__subtitle">{{ $t('courses.subtitle') }}</p>
     </header>
 
-    <CoursesSaveBar class="my-courses__save" :status="saveStatus" @save="save" @reset="reset" />
+    <CoursesSaveBar
+      class="my-courses__save"
+      :status="saveStatus"
+      :overlap-count="check.overlaps.length"
+      @save="save"
+      @reset="reset"
+    />
 
     <div class="my-courses__grid">
       <CoursesCalendarInfo class="my-courses__info" />
@@ -27,6 +33,7 @@
         class="my-courses__panel my-courses__selected"
         :courses="courses"
         :selection="draft"
+        :check="check"
         :status="loadStatus"
         :catalog-status="status"
         @remove="remove"
@@ -65,6 +72,8 @@ const {
   reset,
   save,
 } = useCourseSelection()
+
+const check = computed(() => checkOverlaps(draft.value, courses.value))
 
 /** Year the catalog was last checked for. */
 const academicYear = computed(() =>

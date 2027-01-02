@@ -30,7 +30,8 @@ const props = defineProps<{
   track?: CourseTrack | null
 }>()
 
-const { t, localeProperties } = useI18n()
+const { t } = useI18n()
+const { formatTerm, formatWeekdays, formatPeriods } = useCourseText()
 
 const numbers = computed(() =>
   [
@@ -42,10 +43,7 @@ const numbers = computed(() =>
     .join(' / '),
 )
 
-const term = computed(() => {
-  const known = COURSE_TERMS.find(({ value }) => value === props.course.term)
-  return known ? t(`courses.terms.${known.key}`) : props.course.term
-})
+const term = computed(() => props.course.term && formatTerm(props.course.term))
 
 const timetables = computed(() =>
   getTracks(props.course)
@@ -57,18 +55,9 @@ const timetables = computed(() =>
 )
 
 function formatTimetable({ weekdays, periods, startTime, endTime }: CourseTimetable): string {
-  const language = localeProperties.value.language ?? 'ja-JP'
-  const days = weekdays.map((weekday) =>
-    // 2024-01-01 is a Monday, the first of `WEEKDAYS`.
-    formatJstDate(addDays('2024-01-01', WEEKDAYS.indexOf(weekday)), language, { weekday: 'short' }),
-  )
-
   return t('courses.timetable', {
-    days: days.join(t('courses.daySeparator')),
-    periods:
-      periods.first === periods.last
-        ? t('schedule.classCard.period', { period: periods.first })
-        : t('schedule.classCard.periodRange', { first: periods.first, last: periods.last }),
+    days: formatWeekdays(weekdays),
+    periods: formatPeriods(periods),
     start: startTime,
     end: endTime,
   })

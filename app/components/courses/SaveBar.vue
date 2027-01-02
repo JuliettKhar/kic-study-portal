@@ -6,6 +6,11 @@
         <Icon v-else-if="status === 'saved'" name="lucide:check" aria-hidden="true" />
         {{ $t(`courses.save.status.${status}`) }}
       </p>
+      <!-- On a phone the list with the details can be off the screen. It is announced there. -->
+      <p v-if="overlapCount" class="save-bar__overlaps">
+        <Icon name="lucide:triangle-alert" aria-hidden="true" />
+        {{ $t('courses.overlaps.count', overlapCount) }}
+      </p>
       <p class="save-bar__note">{{ $t('courses.save.note') }}</p>
     </div>
 
@@ -27,7 +32,7 @@
 <script setup lang="ts">
 import type { CourseSelectionStatus } from '~/composables/useCourseSelection'
 
-const props = defineProps<{ status: CourseSelectionStatus }>()
+const props = defineProps<{ status: CourseSelectionStatus; overlapCount: number }>()
 
 const emit = defineEmits<{ save: []; reset: [] }>()
 
@@ -88,6 +93,18 @@ const canSave = computed(() => ['changed', 'error', 'rejected'].includes(props.s
     height: var(--space-sm);
     border-radius: var(--radius-full);
     background: var(--color-tertiary-container);
+  }
+
+  &__overlaps {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    margin: 0;
+    color: var(--color-on-warning-container);
+    font-family: var(--font-ui);
+    font-size: var(--font-size-body-xs);
+    font-weight: 600;
+    line-height: 1rem;
   }
 
   &__note {
