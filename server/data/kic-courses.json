@@ -40,7 +40,7 @@
   {
     "syllabusNumber": "1203",
     "code": "F30",
-    "name": "プログラミング基礎論python",
+    "name": "プログラミング基礎論Python",
     "teacher": "孫",
     "term": "春3期",
     "weekdaysDay": ["sat"],
@@ -81,7 +81,7 @@
   {
     "syllabusNumber": "1207",
     "code": "F50",
-    "name": "コンピューター・ソフトウェア入門",
+    "name": "コンピュータ・ソフトウェア入門",
     "teacher": "伊藤",
     "term": "春1期",
     "weekdaysDay": ["wed"],
@@ -229,7 +229,7 @@
   {
     "syllabusNumber": "1216",
     "code": "G21",
-    "name": "linux応用",
+    "name": "Linux応用",
     "teacher": "奥田",
     "term": "秋1期",
     "weekdaysDay": ["tue"],
@@ -251,7 +251,7 @@
   {
     "syllabusNumber": "1227",
     "code": "G31",
-    "name": "プログラミング特論JAVA",
+    "name": "プログラミング特論Java",
     "teacher": "小藪",
     "term": "秋1期",
     "weekdaysDay": ["wed"],
@@ -331,7 +331,7 @@
     "syllabusNumber": "1225",
     "code": "G71",
     "name": "情報セキュリティ",
-    "teacher": "宮坂",
+    "teacher": "井上",
     "term": "春2期",
     "weekdaysDay": ["tue"],
     "weekdaysNight": ["tue"],
@@ -500,7 +500,7 @@
   {
     "syllabusNumber": "1297",
     "code": "M32",
-    "name": "ＩＣＴビジネス演習",
+    "name": "ICTビジネス演習",
     "teacher": "土田",
     "term": "秋1期",
     "weekdaysDay": ["thu"],
@@ -585,7 +585,7 @@
   {
     "syllabusNumber": "1289",
     "code": "S51",
-    "name": "日本の国際協力ーSDG's達成への取組",
+    "name": "日本の国際協力－SDG's達成への取組－",
     "teacher": "高田",
     "term": "秋1期",
     "weekdaysDay": [],

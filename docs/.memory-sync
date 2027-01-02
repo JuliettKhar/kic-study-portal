@@ -1,7 +1,7 @@
 {
  "marked": "2027-01-02",
- "head": "e487290775558bf544cd68f4726de02c2779a561",
+ "head": "64f93cf89105e753e521cd654eb520a7c26602c4",
  "dirty": {
-  "server/api/debug/kic-classes.get.ts": "52e49e4d2016094a6b158fc926be41c0de3d1e03"
+  "server/data/kic-courses.json": "c9b5ddefd838d981c21e0afa182bc12df32687cb"
  }
 }
