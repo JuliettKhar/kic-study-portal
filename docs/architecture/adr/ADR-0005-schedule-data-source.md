@@ -20,6 +20,7 @@ Options considered:
 `GET /api/schedule` combines two sources, both read with the student's token:
 
 - **Courses selected in My courses come from the shared KIC calendar.**
+- **Terms (春1期 … 秋3期) come from the shared KIC calendar too**, for every student.
 - **All other classes come from the student's own Google calendars:** classes copied from the KIC calendar, and teachers' calendars the student subscribes to.
 
 ### Selected courses
@@ -31,9 +32,15 @@ Options considered:
 - **When the shared calendar fails, nothing is concluded from it.** Selected courses are shown from the student's own calendars, and the answer is `incomplete`. This also applies to the exception above.
 - **A selected course that is no longer in the catalog counts as not selected.** So does one saved without a track that has both tracks now, until the student chooses one.
 
+### Terms
+
+- **A term is an all-day event whose title is exactly a term of the course catalog**, e.g. `秋2期`. Google's end date is the day after the last one, so it does not belong to the term. Days between two terms have none.
+- **Without selected courses, the terms are all that leaves the shared calendar.** Its classes and other events, e.g. holidays, are dropped on the server.
+- **Without selected courses, the shared calendar does not decide whether the answer is complete.** If it fails, only the term is missing and nothing is reported. If none of the student's own calendars can be read, the request fails even when the shared one was read.
+
 ### General rules
 
-- **The shared KIC calendar is never shown unfiltered.** It is not read without a selection, and it is skipped among the student's calendars even when they subscribe to it. It is recognised by `runtimeConfig.public.classCalendarId`; with an empty ID the endpoint fails instead of showing every course.
+- **The shared KIC calendar is never shown unfiltered.** Without a selection only its terms are used, and it is skipped among the student's calendars even when they subscribe to it. It is recognised by `runtimeConfig.public.classCalendarId`; with an empty ID the endpoint fails instead of showing every course.
 - **A class is an event whose title has the KIC format** (`1290 M42: course / teacher`). The syllabus number may be missing, as in `M42: course`, but only in a calendar the student can edit. Other events are returned only from the primary calendar, so a teacher's private events do not show up.
 - **The same class in two calendars is returned once**, matched by course code and start time. Two different syllabus numbers are two classes. The copy with a meeting link wins.
 - **A failing calendar does not fail the response.** It is marked `incomplete`, and the page says that classes may be missing.
@@ -42,6 +49,7 @@ Options considered:
 
 ## Consequences
 
+- Every schedule request reads the shared calendar, also for students without selected courses. Their classes wait for it: a calendar that does not answer holds the page for up to 10 seconds, the timeout of one Google request.
 - The student has to select their courses or copy their classes once; until then the page is empty and explains how.
 - Copied events of courses that are not selected do not receive later changes of time, room or cancellation.
 - A day class that is moved to the evening, for a course with both tracks, is shown to the night students and not to the day ones: the calendar names no track.

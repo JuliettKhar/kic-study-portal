@@ -5,6 +5,7 @@
  * validated here, and nothing provider-specific leaves this file.
  * Imports are explicit so the unit tests can run it in plain Node (`npm test`).
  */
+import { COURSE_TERMS } from '../../shared/utils/course-selection.ts'
 import { getMeetingService } from '../../shared/utils/links.ts'
 import { PERIODS } from '../../shared/utils/periods.ts'
 import { addDays, isDateString, listDays, toJst } from '../../shared/utils/schedule.ts'
@@ -13,6 +14,7 @@ import type {
   ScheduleDayEvent,
   ScheduleDelivery,
   SchedulePeriods,
+  ScheduleTerm,
 } from '../../shared/utils/schedule.ts'
 
 /** Google answered with something that is not a calendar payload. */
@@ -321,6 +323,20 @@ export function mapEvents(
   }
 
   return { classes, dayEvents }
+}
+
+/** The all-day term markers, e.g. `秋2期`, and nothing else of a calendar. */
+export function readTerms(events: unknown[]): ScheduleTerm[] {
+  return events.flatMap((event) => {
+    if (readString(event, 'status') === 'cancelled') return []
+
+    const title = readString(event, 'summary')?.normalize('NFKC').replace(/\s/g, '')
+    const term = COURSE_TERMS.find(({ value }) => value === title)?.value
+    const isAllDay = isDateString(readString(asRecord(event).start, 'date'))
+    const days = readDays(event)
+
+    return term && isAllDay && days ? [{ term, ...days }] : []
+  })
 }
 
 /** How useful a duplicate is: a meeting link first, then an event the student can edit. */

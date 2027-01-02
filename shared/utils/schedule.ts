@@ -52,11 +52,22 @@ export interface ScheduleDayEvent {
   title: string
 }
 
+/** Part of the academic year in which a set of courses runs (#54). */
+export interface ScheduleTerm {
+  /** As in the course catalog, e.g. `秋2期`. */
+  term: string
+  /** First and last JST day, both included, `YYYY-MM-DD`. */
+  from: string
+  to: string
+}
+
 /** Answer of `GET /api/schedule`. */
 export interface ScheduleResponse {
   /** Ordered by day and start time. */
   classes: ScheduleClass[]
   dayEvents: ScheduleDayEvent[]
+  /** Terms that reach into the requested days; empty when they are not known. */
+  terms: ScheduleTerm[]
   /** Some of the student's calendars could not be read, so classes may be missing. */
   incomplete: boolean
 }

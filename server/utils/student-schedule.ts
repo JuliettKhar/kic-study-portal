@@ -1,11 +1,17 @@
 /**
- * Reads the student's schedule from their own Google calendars and, for the courses they
- * selected, from the shared KIC calendar (ADR-0005).
+ * Reads the student's schedule from their own Google calendars and, for the terms and the courses
+ * they selected, from the shared KIC calendar (ADR-0005).
  * The Google call is a parameter, so the unit tests run this file without Nitro or a network.
  */
 import type { ScheduleResponse } from '../../shared/utils/schedule.ts'
 import { addDays } from '../../shared/utils/schedule.ts'
-import { mapEvents, mergeClasses, readPage, toStudentCalendars } from './schedule-mapper.ts'
+import {
+  mapEvents,
+  mergeClasses,
+  readPage,
+  readTerms,
+  toStudentCalendars,
+} from './schedule-mapper.ts'
 import type { DateRange, StudentCalendar } from './schedule-mapper.ts'
 import { applySelection } from './selected-classes.ts'
 import type { SelectedCourse } from './selected-classes.ts'
@@ -91,10 +97,19 @@ async function readOwnCalendars(
   )
 }
 
+/** Its other events are dropped here: the shared calendar holds every course and school event. */
+async function readSharedCalendar(fetchGoogle: FetchGoogle, id: string, range: DateRange) {
+  // Not the student's: no links to edit its events.
+  const calendar = { id, isPrimary: false, isEditable: false }
+  const events = await fetchEvents(fetchGoogle, calendar, range)
+  return { classes: mapEvents(events, calendar, range).classes, terms: readTerms(events) }
+}
+
 /**
  * Classes from the student's calendars, and those of the selected courses from the shared KIC
- * one, which is not read without a selection. A calendar that fails is reported as `incomplete`;
- * the call fails only when no calendar could be read.
+ * one. A calendar that fails is reported as `incomplete`; the call fails only when no calendar
+ * with classes of the student could be read. Without a selection the shared calendar is not one
+ * of them: it gives only the terms, so neither its failure nor its success counts.
  */
 export async function readStudentSchedule(
   fetchGoogle: FetchGoogle,
@@ -102,33 +117,30 @@ export async function readStudentSchedule(
   sharedCalendarId: string,
   selected: readonly SelectedCourse[] = [],
 ): Promise<ScheduleResponse> {
-  // Not the student's: no links to edit its events, and only its classes are taken.
-  const sharedCalendar = { id: sharedCalendarId, isPrimary: false, isEditable: false }
-  const [own, sharedResults] = await Promise.all([
+  const [own, [sharedResult]] = await Promise.all([
     readOwnCalendars(fetchGoogle, range, sharedCalendarId),
-    Promise.allSettled(
-      (selected.length > 0 ? [sharedCalendar] : []).map((calendar) =>
-        readCalendar(fetchGoogle, calendar, range),
-      ),
-    ),
+    Promise.allSettled([readSharedCalendar(fetchGoogle, sharedCalendarId, range)]),
   ])
 
-  const results = [...own, ...sharedResults]
-  const failures = results.filter((result) => result.status === 'rejected')
-  const lost = failures.find((failure) => isSessionLost(failure.reason))
+  const lost = [...own, sharedResult].find(
+    (result) => result.status === 'rejected' && isSessionLost(result.reason),
+  )
+  if (lost?.status === 'rejected') throw lost.reason
 
-  if (lost) throw lost.reason
+  const results = selected.length > 0 ? [...own, sharedResult] : own
+  const failures = results.filter((result) => result.status === 'rejected')
   if (failures[0] && failures.length === results.length) throw failures[0].reason
 
   const loaded = own.filter((result) => result.status === 'fulfilled')
   const ownClasses = loaded.flatMap((result) => result.value.classes)
-  const [shared] = sharedResults.filter((result) => result.status === 'fulfilled')
+  const shared = sharedResult.status === 'fulfilled' ? sharedResult.value : undefined
 
   return {
     classes: mergeClasses(
-      shared ? applySelection(ownClasses, shared.value.classes, selected) : ownClasses,
+      shared ? applySelection(ownClasses, shared.classes, selected) : ownClasses,
     ),
     dayEvents: loaded.flatMap((result) => result.value.dayEvents),
+    terms: shared?.terms ?? [],
     incomplete: failures.length > 0,
   }
 }

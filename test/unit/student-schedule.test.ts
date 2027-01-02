@@ -29,19 +29,61 @@ function fakeGoogle(calendars: unknown[], events: Record<string, unknown[] | Err
   return { fetchGoogle, requested }
 }
 
-test('without a selection the shared KIC calendar is not read, even when subscribed to', async () => {
-  const { fetchGoogle, requested } = fakeGoogle(
-    [
-      { id: 'me', primary: true, accessRole: 'owner' },
-      { id: SHARED, accessRole: 'reader' },
-      { id: SHARED.toUpperCase(), accessRole: 'reader' },
-    ],
-    { [SHARED]: [classEvent()], [SHARED.toUpperCase()]: [classEvent()] },
-  )
+const term = (summary: string, from: string, end: string) => ({
+  summary,
+  start: { date: from },
+  end: { date: end },
+})
+const AUTUMN_1 = term('秋1期', '2026-10-12', '2026-12-06')
+const OWN = [
+  { id: 'me', primary: true, accessRole: 'owner' },
+  { id: SHARED, accessRole: 'reader' },
+  { id: SHARED.toUpperCase(), accessRole: 'reader' },
+]
+
+test('without a selection the shared KIC calendar gives its terms and nothing else', async () => {
+  const shared = [
+    classEvent(),
+    classEvent({ summary: 'ICT概論_研究科長オリエン' }),
+    classEvent({ summary: '秋2期' }),
+    term('夏季休暇', '2026-11-02', '2026-11-10'),
+    term('秋1期 履修登録', '2026-11-02', '2026-11-03'),
+    AUTUMN_1,
+  ]
+  const { fetchGoogle, requested } = fakeGoogle(OWN, {
+    [SHARED]: shared,
+    [SHARED.toUpperCase()]: shared,
+  })
   const schedule = await readStudentSchedule(fetchGoogle, range, SHARED)
 
-  assert.deepEqual(requested, ['me'])
-  assert.deepEqual(schedule, { classes: [], dayEvents: [], incomplete: false })
+  assert.deepEqual(requested.sort(), [SHARED, 'me'].sort(), 'not read as a calendar of the student')
+  assert.deepEqual(schedule, {
+    classes: [],
+    dayEvents: [],
+    terms: [{ term: '秋1期', from: '2026-10-12', to: '2026-12-05' }],
+    incomplete: false,
+  })
+})
+
+test('without a selection a failing shared calendar only hides the term', async () => {
+  const { fetchGoogle } = fakeGoogle(OWN, { me: [classEvent()], [SHARED]: new Error('down') })
+  const schedule = await readStudentSchedule(fetchGoogle, range, SHARED)
+
+  assert.equal(schedule.classes.length, 1)
+  assert.deepEqual(schedule.terms, [])
+  assert.equal(schedule.incomplete, false)
+})
+
+test('without a selection the shared calendar does not hide that no own one could be read', async () => {
+  const down = new Error('down')
+  const { fetchGoogle } = fakeGoogle(OWN, { me: down, [SHARED]: [AUTUMN_1] })
+  await assert.rejects(readStudentSchedule(fetchGoogle, range, SHARED), down)
+})
+
+test('without a selection a session lost on the shared calendar ends the request', async () => {
+  const lost = Object.assign(new Error('401'), { statusCode: 401 })
+  const { fetchGoogle } = fakeGoogle(OWN, { me: [classEvent()], [SHARED]: lost })
+  await assert.rejects(readStudentSchedule(fetchGoogle, range, SHARED), lost)
 })
 
 test('a class in two calendars appears once, with the meeting link', async () => {

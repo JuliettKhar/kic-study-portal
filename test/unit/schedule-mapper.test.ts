@@ -7,6 +7,7 @@ import {
   mapEvents,
   mergeClasses,
   parseClassTitle,
+  readTerms,
 } from '../../server/utils/schedule-mapper.ts'
 
 const range = { from: '2026-11-01', to: '2026-11-30' }
@@ -207,6 +208,34 @@ test('other events come only from the primary calendar', () => {
     { date: '2026-11-10', title: 'Late party' },
   ])
   assert.deepEqual(mapEvents(events, subscribed, range).dayEvents, [])
+})
+
+test('only all-day events named exactly like a term are terms, without the end date of Google', () => {
+  const marker = (summary: unknown, fields: Record<string, unknown> = {}) => ({
+    summary,
+    start: { date: '2026-12-07' },
+    end: { date: '2027-02-21' },
+    ...fields,
+  })
+  const term = { term: '秋2期', from: '2026-12-07', to: '2027-02-20' }
+
+  assert.deepEqual(readTerms([marker('秋2期'), marker(' 秋 ２ 期 ')]), [term, term])
+  assert.deepEqual(
+    readTerms([
+      marker('秋4期'),
+      marker('秋2期 履修登録'),
+      marker('夏季休暇'),
+      marker('秋2期', { status: 'cancelled' }),
+      marker('秋2期', {
+        start: { dateTime: '2026-12-07T09:20:00+09:00' },
+        end: { dateTime: '2026-12-07T12:30:00+09:00' },
+      }),
+      marker('秋2期', { start: { date: 'soon' } }),
+      marker(2),
+      null,
+    ]),
+    [],
+  )
 })
 
 test('cancelled and malformed events are skipped', () => {
