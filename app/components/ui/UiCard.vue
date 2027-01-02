@@ -124,7 +124,7 @@ const titleId = useId()
     }
   }
 
-  // The panels of the desktop schedule mockup.
+  // A rule of the variant: see "Glass Panels" in docs/design/design.md.
   @media (min-width: bp.$tablet) {
     &--glass &__title {
       line-height: 1.75rem;
