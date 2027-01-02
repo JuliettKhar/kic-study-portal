@@ -38,7 +38,7 @@ export function useSchedule(month: MaybeRefOrGetter<string>, cache: ScheduleCach
       })
       .catch((error) => {
         // The page starts again for the student who is signed in now.
-        if (readErrorCode(error) === ACCOUNT_CHANGED_CODE) reloadNuxtApp()
+        if (readErrorCode(error) === ACCOUNT_CHANGED_CODE) reloadNuxtApp({ force: true })
         throw error
       })
       .finally(() => cache.requests.delete(requested))

@@ -65,7 +65,7 @@ export function useScheduleExport() {
       const code = readErrorCode(error)
       // Shown on the page; only a page of another student has to start again.
       status.value = toFailure(code)
-      if (code === ACCOUNT_CHANGED_CODE) reloadNuxtApp()
+      if (code === ACCOUNT_CHANGED_CODE) reloadNuxtApp({ force: true })
     }
   }
 

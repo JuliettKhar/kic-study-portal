@@ -33,7 +33,7 @@ export function useDeadlines() {
     } catch (error) {
       errorCode.value = readErrorCode(error)
       // The page starts again for the student who is signed in now.
-      if (errorCode.value === ACCOUNT_CHANGED_CODE) reloadNuxtApp()
+      if (errorCode.value === ACCOUNT_CHANGED_CODE) reloadNuxtApp({ force: true })
     } finally {
       now.value = Date.now()
       isLoading.value = false

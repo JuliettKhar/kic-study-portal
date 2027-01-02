@@ -53,7 +53,7 @@ export function useCourseSelection() {
       // Shown on the page with a retry button.
       loadStatus.value = 'error'
       // Nothing is lost yet, so the page starts again for the student who is signed in now.
-      if (readErrorCode(error) === ACCOUNT_CHANGED_CODE) reloadNuxtApp()
+      if (readErrorCode(error) === ACCOUNT_CHANGED_CODE) reloadNuxtApp({ force: true })
     }
   }
   onMounted(load)
