@@ -6,9 +6,12 @@
   <p v-else-if="notice === 'incomplete'" class="schedule-notice__text">
     {{ $t('schedule.notice.incomplete') }}
   </p>
+  <p v-else-if="notice === 'noClasses'" class="schedule-notice__text">
+    {{ $t('schedule.notice.noClasses') }}
+  </p>
   <div v-else>
     <p class="schedule-notice__text">
-      {{ $t('schedule.notice.noClasses') }}
+      {{ $t('schedule.notice.noClasses') }} {{ $t('schedule.notice.chooseCourses') }}
       <NuxtLink class="schedule-notice__link" to="/settings/courses">
         {{ $t('common.myCourses') }}
       </NuxtLink>
@@ -18,7 +21,8 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{ notice: 'grantAccess' | 'incomplete' | 'noClasses' }>()
+/** `noCourses`: nothing to show, and no courses selected yet. */
+defineProps<{ notice: 'grantAccess' | 'incomplete' | 'noClasses' | 'noCourses' }>()
 </script>
 
 <style scoped lang="scss">

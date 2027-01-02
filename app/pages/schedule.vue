@@ -207,7 +207,8 @@ const notice = computed(() => {
   if (visible.errorCode.value === GoogleErrorCode.ScopeMissing) return 'grantAccess'
   if (visible.status.value !== 'ready') return null
   if (visible.incomplete.value) return 'incomplete'
-  return visible.classes.value.length === 0 ? 'noClasses' : null
+  if (visible.classes.value.length > 0) return null
+  return visible.hasSelectedCourses.value ? 'noClasses' : 'noCourses'
 })
 
 function getErrorText(code: string | undefined): string {
