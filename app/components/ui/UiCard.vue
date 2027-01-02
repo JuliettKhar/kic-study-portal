@@ -124,6 +124,13 @@ const titleId = useId()
     }
   }
 
+  // The panels of the desktop schedule mockup.
+  @media (min-width: bp.$tablet) {
+    &--glass &__title {
+      line-height: 1.75rem;
+    }
+  }
+
   @media (max-width: bp.$mobile - 0.02px) {
     &__title {
       font-family: var(--font-content);

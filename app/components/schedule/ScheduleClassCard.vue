@@ -2,7 +2,13 @@
   <article class="schedule-class">
     <div class="schedule-class__head">
       <div class="schedule-class__info">
-        <UiBadge class="schedule-class__delivery" :variant="delivery.variant" shape="tag" size="sm">
+        <UiBadge
+          class="schedule-class__delivery"
+          :class="{ 'schedule-class__delivery--remote': isRemote }"
+          :variant="delivery.variant"
+          shape="tag"
+          size="sm"
+        >
           {{ $t(delivery.labelKey) }}
         </UiBadge>
         <h3 class="schedule-class__title">{{ item.title }}</h3>
@@ -111,7 +117,7 @@ const period = computed(() => {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: var(--space-sm);
+    gap: var(--space-xs);
   }
 
   &__info {
@@ -207,6 +213,22 @@ const period = computed(() => {
     &:focus-visible {
       outline: 2px solid var(--color-primary);
       outline-offset: 2px;
+    }
+  }
+
+  // Desktop mockup (Figma 90:428): flat badges and the lighter blue of the Online badge.
+  @media (min-width: bp.$tablet) {
+    & &__delivery {
+      border-color: transparent;
+    }
+
+    & &__delivery--remote {
+      background: color-mix(in srgb, var(--color-primary-container) 16%, transparent);
+      color: var(--color-primary);
+    }
+
+    & &__join:not(:hover) {
+      background: var(--color-primary-container);
     }
   }
 
