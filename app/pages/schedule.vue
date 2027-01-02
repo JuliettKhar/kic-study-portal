@@ -9,21 +9,34 @@
             {{ $t('schedule.title', {}, { locale: 'en' }) }}
           </span>
         </h1>
-        <p class="schedule__subtitle">{{ $t('schedule.subtitle', { month: monthLabel }) }}</p>
+        <div class="schedule__about">
+          <p class="schedule__subtitle">{{ $t('schedule.subtitle', { month: monthLabel }) }}</p>
+          <ScheduleHelp />
+        </div>
       </div>
-      <!-- On desktop the button is in the calendar. -->
-      <UiButton
-        v-if="calendarUrl"
-        class="schedule__google"
-        :href="calendarUrl"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <template #icon>
-          <Icon name="lucide:plus" aria-hidden="true" />
-        </template>
-        {{ $t('schedule.calendar.addToGoogle') }}
-      </UiButton>
+      <div class="schedule__actions">
+        <!-- On desktop the button is in the calendar. -->
+        <UiButton
+          v-if="calendarUrl"
+          class="schedule__google"
+          :href="calendarUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <template #icon>
+            <Icon name="lucide:plus" aria-hidden="true" />
+          </template>
+          {{ $t('schedule.calendar.addToGoogle') }}
+        </UiButton>
+        <NuxtLink
+          class="schedule__settings"
+          to="/settings/courses"
+          :aria-label="$t('common.myCourses')"
+          :title="$t('common.myCourses')"
+        >
+          <Icon name="lucide:settings" aria-hidden="true" />
+        </NuxtLink>
+      </div>
     </header>
 
     <div class="schedule__grid">
@@ -243,10 +256,53 @@ useHead({ title: () => `${t('schedule.title')} | ${t('common.brandTitle')}` })
   flex-direction: column;
   gap: var(--space-lg);
 
+  &__header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-md);
+  }
+
+  &__actions {
+    display: flex;
+    flex: none;
+    // At the right end also on a line of its own (English on a phone).
+    margin-left: auto;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  &__settings {
+    display: flex;
+    padding: var(--space-sm);
+    border-radius: var(--radius-lg);
+    color: var(--color-on-surface-variant);
+    font-size: 1.25rem;
+
+    &:hover {
+      background: var(--color-surface-container);
+      color: var(--color-primary);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+  }
+
   &__titles {
+    min-width: 0;
+    // The help panel lines up with it.
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--space-sm);
+  }
+
+  &__about {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
   }
 
   // Parts of the tablet and mobile mockups (#54).
@@ -296,16 +352,8 @@ useHead({ title: () => `${t('schedule.title')} | ${t('common.brandTitle')}` })
 
   // Tablet (Figma 303:473).
   @media (max-width: bp.$tablet - 0.02px) {
-    &__header {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: var(--space-md);
-    }
-
     &__titles {
       gap: var(--space-xs);
-      min-width: 0;
     }
 
     &__heading {
@@ -373,12 +421,18 @@ useHead({ title: () => `${t('schedule.title')} | ${t('common.brandTitle')}` })
       gap: var(--space-sm);
     }
 
+    // Without the subtitle the help icon stands next to the heading.
     &__titles {
-      gap: 0;
+      display: grid;
+      grid-template-columns: auto auto;
+      align-items: center;
+      justify-content: start;
+      gap: 0 var(--space-xs);
     }
 
     &__month {
       display: block;
+      grid-column: 1 / -1;
       margin: 0;
       color: var(--color-on-surface-muted);
       font-family: var(--font-ui);

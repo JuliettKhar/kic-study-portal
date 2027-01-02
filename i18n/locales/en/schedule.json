@@ -2,6 +2,22 @@
   "schedule": {
     "title": "Class Schedule",
     "subtitle": "{month} Academic Calendar & Overview",
+    "help": {
+      "title": "How the schedule works",
+      "classes": {
+        "label": "Classes",
+        "text": "Dates, times and rooms of the courses you chose in My Courses come from the school's class calendar."
+      },
+      "own": {
+        "label": "Your Google Calendar",
+        "text": "Adds the meeting links of your classes, and your other classes and events."
+      },
+      "deadlines": {
+        "label": "Deadlines",
+        "text": "Assignments in Google Classroom that you have not submitted. Moodle is not included."
+      },
+      "readOnly": "The portal only reads this information. It never changes your calendar or assignments."
+    },
     "loading": "Loading...",
     "term": "Term:",
     "calendar": {

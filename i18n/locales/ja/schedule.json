@@ -2,6 +2,22 @@
   "schedule": {
     "title": "時間割",
     "subtitle": "{month}の学年暦と概要",
+    "help": {
+      "title": "時間割のしくみ",
+      "classes": {
+        "label": "授業",
+        "text": "「履修科目設定」で選んだ科目の日時と教室を、学校の授業カレンダーから表示します。"
+      },
+      "own": {
+        "label": "自分のGoogleカレンダー",
+        "text": "授業の会議リンクと、その他の授業や予定を表示します。"
+      },
+      "deadlines": {
+        "label": "締切",
+        "text": "Google Classroomの未提出の課題を表示します。Moodleの課題は含まれません。"
+      },
+      "readOnly": "ポータルは情報を読み込むだけで、カレンダーや課題を変更することはありません。"
+    },
     "loading": "読み込み中...",
     "term": "学期:",
     "calendar": {
