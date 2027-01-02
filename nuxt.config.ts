@@ -34,6 +34,7 @@ export default defineNuxtConfig({
           'ja/auth.json',
           'ja/dashboard.json',
           'ja/schedule.json',
+          'ja/courses.json',
         ],
       },
       {
@@ -45,6 +46,7 @@ export default defineNuxtConfig({
           'en/auth.json',
           'en/dashboard.json',
           'en/schedule.json',
+          'en/courses.json',
         ],
       },
     ],

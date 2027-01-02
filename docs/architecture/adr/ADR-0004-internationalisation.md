@@ -23,8 +23,8 @@ Messages are split by feature area rather than one flat file per locale:
 
 ```
 i18n/locales/
-  ja/{common,nav,auth,dashboard,schedule}.json
-  en/{common,nav,auth,dashboard,schedule}.json
+  ja/{common,nav,auth,dashboard,schedule,courses}.json
+  en/{common,nav,auth,dashboard,schedule,courses}.json
 ```
 
 - Each file has a single top-level key matching its name (`nav.json` → `{ "nav": { … } }`), so keys read as `nav.dashboard` and files never collide when merged.

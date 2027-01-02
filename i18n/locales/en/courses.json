@@ -1,0 +1,84 @@
+{
+  "courses": {
+    "title": "My Courses",
+    "subtitle": "Choose the courses you take, and day or night classes for each.",
+    "academicYear": "Academic year {year}",
+    "backToSchedule": "Back to Class Schedule",
+    "syllabusNumber": "Syllabus no. {number}",
+    "code": "Code {code}",
+    "noTimetable": "Timetable not set",
+    "timetable": "{days}, {periods} ({start}–{end})",
+    "daySeparator": ", ",
+    "terms": {
+      "spring1": "Spring 1",
+      "spring2": "Spring 2",
+      "spring3": "Spring 3",
+      "autumn1": "Autumn 1",
+      "autumn2": "Autumn 2",
+      "autumn3": "Autumn 3"
+    },
+    "track": {
+      "day": "Day",
+      "night": "Night"
+    },
+    "trackShort": {
+      "day": "Day:",
+      "night": "Night:"
+    },
+    "trackOnly": {
+      "day": "Day only",
+      "night": "Night only"
+    },
+    "trackOf": "Day or night classes of {name}",
+    "chooseTrack": "Choose day or night to add this course.",
+    "add": "Add",
+    "addCourse": "Add {name}",
+    "added": "Added",
+    "addedCourse": "Added: {name}",
+    "removeCourse": "Remove {name}",
+    "save": {
+      "label": "Save changes",
+      "submit": "Save changes",
+      "reset": "Reset",
+      "temporaryNote": "Your selection is kept until you leave this page.",
+      "status": {
+        "unchanged": "No changes",
+        "changed": "Unsaved changes",
+        "saving": "Saving...",
+        "saved": "Saved",
+        "error": "Could not save the changes. Please try again."
+      }
+    },
+    "selected": {
+      "title": "Selected courses",
+      "description": "If a course has both day and night classes, you can switch between them.",
+      "empty": "No courses yet. Add them from the course catalog."
+    },
+    "catalog": {
+      "title": "Add from the course catalog",
+      "description": "Search by course name, syllabus number or course code.",
+      "search": "Search courses",
+      "searchPlaceholder": "Name, syllabus number or code...",
+      "trackFilter": "Filter by day or night classes",
+      "tracks": {
+        "all": "All",
+        "day": "Day",
+        "night": "Night"
+      },
+      "termFilter": "Filter by term",
+      "allTerms": "All terms",
+      "results": "no courses | {n} course | {n} courses",
+      "loading": "Loading the course catalog...",
+      "error": "Could not load the course catalog.",
+      "retry": "Try again",
+      "empty": "No courses match your search.",
+      "clearFilter": "Clear search and filters"
+    },
+    "calendarInfo": {
+      "title": "How this affects your schedule",
+      "current": "For now, Class Schedule shows the classes and events from your own Google calendars.",
+      "planned": "Showing the selected courses there is still in progress. Their time and room will then come from the school calendar, and the meeting link from your own.",
+      "untouched": "These settings never change or delete anything in Google Calendar."
+    }
+  }
+}
