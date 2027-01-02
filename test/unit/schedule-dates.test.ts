@@ -11,6 +11,7 @@ import {
 import {
   addDays,
   addMonths,
+  findTerm,
   getJstToday,
   isDateString,
   listDays,
@@ -94,4 +95,16 @@ test('the calendar counts classes and collects labels per day', () => {
     exams: 0,
     labels: ['スポーツデー'],
   })
+})
+
+test('a term covers its first and last day, and days between two terms have none', () => {
+  const terms = [
+    { term: '秋1期', from: '2026-10-12', to: '2026-12-05' },
+    { term: '秋2期', from: '2026-12-07', to: '2027-02-20' },
+  ]
+  const days = ['2026-10-11', '2026-10-12', '2026-12-05', '2026-12-06', '2026-12-07', '2027-02-21']
+  assert.deepEqual(
+    days.map((day) => findTerm(terms, day)),
+    [undefined, '秋1期', '秋1期', undefined, '秋2期', undefined],
+  )
 })

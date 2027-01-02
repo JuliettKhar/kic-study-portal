@@ -49,7 +49,7 @@ Options considered:
 
 ## Consequences
 
-- Every schedule request reads the shared calendar, also for students without selected courses. Their classes wait for it: a calendar that does not answer holds the page for up to 10 seconds, the timeout of one Google request.
+- Every schedule request reads the shared calendar, also for students without selected courses. Their classes wait for it: a calendar that does not answer holds the page for 10 seconds, the timeout of one Google request. That is one request per 250 events, and the busiest month of 2026 has 50.
 - The student has to select their courses or copy their classes once; until then the page is empty and explains how.
 - Copied events of courses that are not selected do not receive later changes of time, room or cancellation.
 - A day class that is moved to the evening, for a course with both tracks, is shown to the night students and not to the day ones: the calendar names no track.

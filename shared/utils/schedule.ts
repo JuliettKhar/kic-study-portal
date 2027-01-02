@@ -61,6 +61,11 @@ export interface ScheduleTerm {
   to: string
 }
 
+/** Term a day belongs to, e.g. `秋2期`; `undefined` between two terms. */
+export function findTerm(terms: readonly ScheduleTerm[], date: string): string | undefined {
+  return terms.find(({ from, to }) => from <= date && date <= to)?.term
+}
+
 /** Answer of `GET /api/schedule`. */
 export interface ScheduleResponse {
   /** Ordered by day and start time. */

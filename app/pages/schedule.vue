@@ -160,10 +160,7 @@ const selectedClasses = computed(() =>
 )
 
 /** Not known between two terms, or when the shared calendar could not be read. */
-const selectedTerm = computed(
-  () =>
-    chosen.terms.value.find(({ from, to }) => from <= selected.value && selected.value <= to)?.term,
-)
+const selectedTerm = computed(() => findTerm(chosen.terms.value, selected.value))
 
 const notice = computed(() => {
   if (visible.errorCode.value === GoogleErrorCode.ScopeMissing) return 'grantAccess'
