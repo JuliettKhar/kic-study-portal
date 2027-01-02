@@ -141,7 +141,7 @@ The style is a hybrid of **Minimalism** and **Glassmorphism**. It utilizes heavy
 
 The palette is anchored by the #004ac6 Blue (`primary`), representing academic authority. V2 introduces a semantic status layer to handle the urgency of academic deadlines and attendance.
 
-- **Primary:** #004ac6 (`primary`) is used for primary actions, active navigation states, and key focus indicators. The lighter #2563eb (`primary-container`) is used for the Online badge.
+- **Primary:** #004ac6 (`primary`) is used for primary actions, active navigation states, and key focus indicators. The lighter #2563eb (`primary-container`) is used for the Online badge and, on desktop (1024px and wider), for the Join button of a class.
 - **Surface:** The background uses a soft #f8fafc to reduce eye strain.
 - **Semantic Palette:**
   - **Success (#10b981):** Attendance "Present", Classroom "Open", Task "Completed".
@@ -198,7 +198,13 @@ V2 focuses on refined data display and status tracking.
   - **Today:** Amber-50 background (#fffbeb), 1px amber-200 border (#fde68a), amber-700 text (#b45309), amber (#f59e0b) status dot.
   - **Cancelled/Deadline:** Error red background (10%), red text.
   - _Styling:_ All badges use `badge-label` typography (11px, line-height 1.6). Padding: 4px × 8px on desktop, 2px × 8px on tablet, 2px × 6px on mobile (10/15 type).
+  - _Small:_ Dense lists (schedule panels) use 2px × 6px padding, 2px radius and a 12px line height at every width.
+  - _Class panel on desktop (1024px and wider):_ The term, Online and Classroom badges have no border. The term and Online are `primary` on `primary-container` at 16%.
 - **Glass Cards:** Used for "Resource" tiles. Background is `rgba(255, 255, 255, 0.7)` with `backdrop-filter: blur(10px)`.
+- **Glass Panels:** Used on the Class Schedule page (`UiCard` variant `glass`). White at 70% with a 5px backdrop blur, 1px `outline-subtle` border, 16px radius, the chip shadow and no divider under the title. On desktop (1024px and wider) the title has a 28px line height.
+- **Help panel:** A question mark icon next to the subtitle of the schedule (next to the heading on phones). Opens on hover, click, tap or Enter; Esc and a click outside close it. White card with the `outline-subtle` border and the card shadow.
+- **Settings link:** A gear icon at the right end of the schedule header, on every width. Opens My courses.
+- **Calendar Marks:** Class `primary`, assignment `warning`, exam `--color-error-text` (#ba1a1a). On the selected day the class dot is white, and the other two get a white ring. The calendar dots and the legend use the same colours.
 - **Buttons:**
   - _Primary:_ Solid #004ac6 (`primary`) with white text.
   - _Secondary:_ Transparent with 1px #cbd5e1 border.

@@ -1,5 +1,8 @@
 <template>
-  <span class="ui-badge" :class="[`ui-badge--${variant}`, `ui-badge--shape-${shape}`]">
+  <span
+    class="ui-badge"
+    :class="[`ui-badge--${variant}`, `ui-badge--shape-${shape}`, `ui-badge--${size}`]"
+  >
     <span v-if="dot" class="ui-badge__dot" aria-hidden="true" />
     <slot />
   </span>
@@ -9,16 +12,20 @@
 export type UiBadgeVariant = 'neutral' | 'info' | 'outline' | 'warning' | 'danger'
 /** Pill for statuses (Today); tag for meta such as class time and delivery. */
 export type UiBadgeShape = 'pill' | 'tag'
+/** `sm` is the compact badge of dense lists such as the schedule panels. */
+export type UiBadgeSize = 'sm' | 'md'
 
 withDefaults(
   defineProps<{
     variant?: UiBadgeVariant
     shape?: UiBadgeShape
+    size?: UiBadgeSize
     dot?: boolean
   }>(),
   {
     variant: 'neutral',
     shape: 'pill',
+    size: 'md',
     dot: false,
   },
 )
@@ -95,6 +102,13 @@ withDefaults(
     padding: 2px 6px;
     font-size: 0.625rem;
     line-height: 0.9375rem;
+  }
+
+  // Last, so it also wins over the responsive paddings above. With the 1px border: 2px × 6px.
+  &--sm {
+    padding: 1px 5px;
+    border-radius: var(--radius-sm);
+    line-height: 0.75rem;
   }
 }
 </style>

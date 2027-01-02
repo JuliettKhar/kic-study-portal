@@ -18,7 +18,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: 'lucide:layout-dashboard',
     to: '/',
   },
-  { labelKey: 'nav.classSchedule', icon: 'lucide:calendar-days', to: '/schedule', disabled: true },
+  { labelKey: 'nav.classSchedule', icon: 'lucide:calendar-days', to: '/schedule' },
   { labelKey: 'nav.announcements', icon: 'lucide:bell', to: '/announcements', disabled: true },
   {
     labelKey: 'nav.learningResources',

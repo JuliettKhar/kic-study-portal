@@ -1,0 +1,108 @@
+{
+  "courses": {
+    "title": "My Courses",
+    "subtitle": "Choose the courses you take, and day or night classes for each.",
+    "academicYear": "Academic year {year}",
+    "backToSchedule": "Back to Class Schedule",
+    "syllabusNumber": "Syllabus no. {number}",
+    "code": "Code {code}",
+    "noTimetable": "Timetable not set",
+    "timetable": "{days}, {periods} ({start}–{end})",
+    "daySeparator": ", ",
+    "terms": {
+      "spring1": "Spring 1",
+      "spring2": "Spring 2",
+      "spring3": "Spring 3",
+      "autumn1": "Autumn 1",
+      "autumn2": "Autumn 2",
+      "autumn3": "Autumn 3"
+    },
+    "track": {
+      "day": "Day",
+      "night": "Night"
+    },
+    "trackShort": {
+      "day": "Day:",
+      "night": "Night:"
+    },
+    "trackOnly": {
+      "day": "Day only",
+      "night": "Night only"
+    },
+    "trackOf": "Day or night classes of {name}",
+    "chooseTrack": "Choose day or night to add this course.",
+    "add": "Add",
+    "addCourse": "Add {name}",
+    "added": "Added",
+    "addedCourse": "Added: {name}",
+    "remove": "Remove",
+    "removeCourse": "Remove {name}",
+    "save": {
+      "label": "Save changes",
+      "submit": "Save changes",
+      "reset": "Reset",
+      "note": "Once saved, Class Schedule shows your changes right away.",
+      "status": {
+        "loading": "Loading your courses...",
+        "unavailable": "Your courses could not be loaded, so nothing can be changed or saved.",
+        "unchanged": "No changes",
+        "changed": "Unsaved changes",
+        "saving": "Saving...",
+        "saved": "Saved",
+        "error": "Could not save the changes. Please try again.",
+        "rejected": "One of these courses can no longer be saved. Reload the page and choose again.",
+        "otherAccount": "Another account has signed in, so nothing was saved. Reload the page."
+      }
+    },
+    "leave": {
+      "title": "Leave without saving?",
+      "text": "You have unsaved changes. If you leave now, they will be lost.",
+      "leave": "Leave without saving",
+      "stay": "Stay on this page"
+    },
+    "selected": {
+      "title": "Selected courses",
+      "description": "If a course has both day and night classes, you can switch between them.",
+      "empty": "No courses yet. Add them from the course catalog.",
+      "loading": "Loading your courses...",
+      "error": "Could not load your courses.",
+      "missing": "No longer in the course catalog, so it does not affect your schedule.",
+      "chooseTrack": "Choose day or night to show this course in your schedule."
+    },
+    "overlaps": {
+      "title": "Some classes overlap",
+      "pair": "{first} and {second}",
+      "time": "{term}, {days}, {periods}",
+      "note": "You can still save your selection.",
+      "count": "no overlaps | {n} overlap | {n} overlaps",
+      "unchecked": "Not checked for overlaps with other courses."
+    },
+    "catalog": {
+      "title": "Add from the course catalog",
+      "description": "Search by course name, syllabus number or course code.",
+      "search": "Search courses",
+      "searchPlaceholder": "Name, syllabus number or code...",
+      "trackFilter": "Filter by day or night classes",
+      "tracks": {
+        "all": "All",
+        "day": "Day",
+        "night": "Night"
+      },
+      "termFilter": "Filter by term",
+      "allTerms": "All terms",
+      "results": "no courses | {n} course | {n} courses",
+      "loading": "Loading the course catalog...",
+      "error": "Could not load the course catalog.",
+      "retry": "Try again",
+      "empty": "No courses match your search.",
+      "clearFilter": "Clear search and filters"
+    },
+    "calendarInfo": {
+      "title": "How this affects your schedule",
+      "selected": "Selected courses: date, time and room come from the school calendar. Your own calendars add only the meeting link.",
+      "others": "All other classes and events come from your own Google calendars, as before.",
+      "stored": "Your selection is kept in this browser until March 31. Choose your courses again for the new academic year.",
+      "untouched": "These settings never change or delete anything in Google Calendar."
+    }
+  }
+}

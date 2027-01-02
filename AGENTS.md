@@ -155,7 +155,12 @@ Before a change is considered ready for merge, also run:
 
     npm run build
 
-Relevant tests must also be run when they exist.
+Run the unit tests as well:
+
+    npm test
+
+They live in `test/unit/` and run in Node's built-in test runner, without Nuxt. Modules under
+test therefore import their dependencies explicitly, with the `.ts` extension.
 
 Never claim that a command, test, or build passed unless it was actually executed.
 
@@ -170,9 +175,8 @@ At minimum CI verifies:
 - linting;
 - formatting;
 - TypeScript / Nuxt type checking;
+- unit tests;
 - production build.
-
-Tests will be added to the CI gate when the project has automated tests.
 
 Do not bypass failing CI without understanding and documenting the reason.
 

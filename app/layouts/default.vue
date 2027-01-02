@@ -30,9 +30,10 @@ const isDrawerOpen = ref(false)
 
 .app-layout {
   --app-bottom-nav-height: 3rem;
-  display: grid;
   // 256px matches the sidebar column in the mockup (Figma 90:219).
-  grid-template-columns: 256px minmax(0, 1fr);
+  --app-sidebar-width: 256px;
+  display: grid;
+  grid-template-columns: var(--app-sidebar-width) minmax(0, 1fr);
   min-height: 100vh;
 
   &__sidebar {
@@ -57,6 +58,7 @@ const isDrawerOpen = ref(false)
   }
 
   @media (max-width: bp.$tablet - 0.02px) {
+    --app-sidebar-width: 0px;
     grid-template-columns: minmax(0, 1fr);
 
     // `>` outranks AppSidebar's own `display`.

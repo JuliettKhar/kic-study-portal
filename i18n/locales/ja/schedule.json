@@ -1,0 +1,114 @@
+{
+  "schedule": {
+    "title": "時間割",
+    "subtitle": "{month}の学年暦と概要",
+    "help": {
+      "title": "時間割のしくみ",
+      "classes": {
+        "label": "授業",
+        "text": "「履修科目設定」で選んだ科目の日時と教室を、学校の授業カレンダーから表示します。"
+      },
+      "own": {
+        "label": "自分のGoogleカレンダー",
+        "text": "授業の会議リンクと、その他の授業や予定を表示します。"
+      },
+      "deadlines": {
+        "label": "締切",
+        "text": "Google Classroomの未提出の課題のうち、期限があるものを表示します。期限を過ぎた課題は7日間表示されます。Moodleの課題は含まれません。"
+      },
+      "readOnly": "ポータルは情報を読み込むだけで、カレンダーや課題を変更することはありません。"
+    },
+    "loading": "読み込み中...",
+    "term": "学期:",
+    "calendar": {
+      "previousMonth": "前の月",
+      "nextMonth": "次の月",
+      "previousWeek": "前の週",
+      "nextWeek": "次の週",
+      "today": "今日",
+      "addToGoogle": "Googleカレンダーに追加",
+      "events": "予定なし | 予定{n}件 | 予定{n}件",
+      "deadlines": "未提出の課題{n}件 | 未提出の課題{n}件",
+      "legend": {
+        "class": "授業",
+        "deadline": "課題",
+        "exam": "試験"
+      }
+    },
+    "classes": {
+      "today": "本日の授業",
+      "onDate": "{date}の授業",
+      "empty": "この日の授業はありません"
+    },
+    "classCard": {
+      "online": "オンライン",
+      "classroom": "対面",
+      "hybrid": "対面・オンライン",
+      "period": "{period}限",
+      "periodRange": "{first}–{last}限",
+      "onlineMeeting": "オンライン会議",
+      "join": "参加",
+      "joinClass": "参加: {title}",
+      "linkHint": "MoodleのMeet / Zoomリンクを、Googleカレンダーのこの予定にコピーしてください。",
+      "openEvent": "予定を開く",
+      "linkOnMoodle": "会議リンクはまだありません。Moodleで確認してください。"
+    },
+    "deadlines": {
+      "title": "直近の締切",
+      "today": "今日",
+      "count": "{n}件未提出 | {n}件未提出",
+      "submit": "提出画面へ",
+      "submitLabel": "提出画面へ: {title}（新しいタブ）",
+      "notSubmitted": "未提出",
+      "overdue": "締切超過",
+      "opensClassroom": "Classroomで開く（新しいタブ）",
+      "showAll": "すべて表示（{n}件）",
+      "showLess": "折りたたむ",
+      "empty": "直近の締切はありません",
+      "emptyIncomplete": "読み込めた科目には直近の締切はありません",
+      "incomplete": "一部の課題を読み込めませんでした。表示されていない締切がある可能性があります。",
+      "coverage": "Google Classroomの課題のみ表示しています。Moodleの課題はMoodleで確認してください。",
+      "openMoodle": "Moodleを開く",
+      "retry": "再試行",
+      "errors": {
+        "scopeMissing": "Google Classroomへのアクセスが許可されていません。",
+        "rateLimited": "Googleへのアクセスが集中しています。しばらくしてから再試行してください。",
+        "forbidden": "Google Classroomの読み取りが拒否されました。",
+        "unavailable": "Google Classroomから締切を読み込めませんでした。"
+      }
+    },
+    "exams": {
+      "title": "試験日程",
+      "planned": "予定",
+      "format": "形式: {format}",
+      "empty": "予定されている試験はありません",
+      "error": "試験日程を読み込めませんでした"
+    },
+    "notice": {
+      "incomplete": "一部のカレンダーを読み込めませんでした。表示されていない授業や、変更前の情報が含まれている可能性があります。",
+      "noClasses": "この月の授業は、自分のカレンダーにも選択した科目にも見つかりませんでした。",
+      "chooseCourses": "履修している科目を選択すると、授業がここに表示されます。",
+      "grantAccess": "もう一度ログインしてアクセスを許可する",
+      "copyClasses": "「Googleカレンダーに追加」から学校のカレンダーを開き、授業を自分のカレンダーにコピーすることもできます。"
+    },
+    "errors": {
+      "scopeMissing": "Googleカレンダーへのアクセスが許可されていません。",
+      "rateLimited": "Googleへのアクセスが集中しています。しばらくしてから再読み込みしてください。",
+      "forbidden": "Googleカレンダーの読み取りが拒否されました。",
+      "unavailable": "Googleカレンダーから時間割を読み込めませんでした。しばらくしてから再読み込みしてください。"
+    },
+    "export": {
+      "title": "授業をカレンダーアプリに追加",
+      "content": "選択した科目の、今日から3月31日までの授業を.icsファイルでダウンロードできます。",
+      "snapshot": "このファイルは自動では更新されません。あとで簡単に削除できるように、専用のカレンダーを作ってインポートすることをおすすめします。",
+      "download": ".icsをダウンロード",
+      "retry": "再試行",
+      "loading": "ファイルを作成しています...",
+      "done": "ダウンロードしました。",
+      "doneIncomplete": "ダウンロードしましたが、自分のカレンダーの一部を読み込めませんでした。会議リンクのない授業が含まれている可能性があります。",
+      "empty": "選択した科目の授業は、3月31日まで学校のカレンダーにありません。",
+      "noCourses": "ダウンロードするには、履修している科目を選択してください。",
+      "error": "ファイルを作成できませんでした。学校の授業カレンダーを読み込めなかった可能性があります。"
+    }
+  }
+}

@@ -1,0 +1,703 @@
+[
+  {
+    "syllabusNumber": "1202",
+    "code": "F10",
+    "name": "Linux基礎",
+    "teacher": "大寺",
+    "term": "春1期",
+    "weekdaysDay": ["sat"],
+    "weekdaysNight": [],
+    "periodsDay": {
+      "first": 1,
+      "last": 2
+    },
+    "periodsNight": null,
+    "sessions": 15,
+    "notionUrl": "https://rural-justice-1e7.notion.site/aeeeb1b47d294bed8697e4f45ddaa443",
+    "moodleUrl": "https://moodle.kic.ac.jp/course/view.php?id=1074",
+    "introVideoUrl": "https://drive.google.com/file/d/1bcIKY6uVM530qsr4Eh7X4N0Nkxh1sVxD/view?usp=drive_link",
+    "academicYear": 2026
+  },
+  {
+    "syllabusNumber": "1208",
+    "code": "F20",
+    "name": "プログラミング基礎論C",
+    "teacher": "大寺",
+    "term": "春2期",
+    "weekdaysDay": ["sat"],
+    "weekdaysNight": [],
+    "periodsDay": {
+      "first": 1,
+      "last": 2
+    },
+    "periodsNight": null,
+    "sessions": 16,
+    "notionUrl": "https://rural-justice-1e7.notion.site/4e2c955d48b24cf09aec1fa95a95751f",
+    "moodleUrl": "https://moodle.kic.ac.jp/course/view.php?id=1081",
+    "introVideoUrl": "https://drive.google.com/file/d/1bft2JdL8mtAW2oRtg7ldVhFapzJtmzsq/view?usp=drive_link",
+    "academicYear": 2026
+  },
+  {
+    "syllabusNumber": "1203",
+    "code": "F30",
+    "name": "プログラミング基礎論Python",
+    "teacher": "孫",
+    "term": "春3期",
+    "weekdaysDay": ["sat"],
+    "weekdaysNight": [],
+    "periodsDay": {
+      "first": 1,
+      "last": 2
+    },
+    "periodsNight": null,
+    "sessions": 15,
+    "notionUrl": "https://rural-justice-1e7.notion.site/43fe39f5aed04056a616010db23732e9",
+    "moodleUrl": "https://moodle.kic.ac.jp/course/view.php?id=1088",
+    "introVideoUrl": "https://drive.google.com/file/d/1bcOnGehtg7UpFUOQYkufGoqx0B6ePdbn/view?usp=drive_link",
+    "academicYear": 2026
+  },
+  {
+    "syllabusNumber": "1201",
+    "code": "F40",
+    "name": "情報ネットワーク基礎論",
+    "teacher": "嶋",
+    "term": "春1期",
+    "weekdaysDay": ["wed"],
+    "weekdaysNight": ["wed"],
+    "periodsDay": {
+      "first": 3,
+      "last": 4
+    },
+    "periodsNight": {
+      "first": 6,
+      "last": 7
+    },
+    "sessions": 15,
+    "notionUrl": "https://rural-justice-1e7.notion.site/0192103519234c3da212129a635c34bd",
+    "moodleUrl": "https://moodle.kic.ac.jp/course/view.php?id=1072",
+    "introVideoUrl": "https://drive.google.com/file/d/1bc8pHDiT9qRbmfVSh7I8L1lx1GFzvWaj/view?usp=drive_link",
+    "academicYear": 2026
+  },
+  {
+    "syllabusNumber": "1207",
+    "code": "F50",
+    "name": "コンピュータ・ソフトウェア入門",
+    "teacher": "伊藤",
+    "term": "春1期",
+    "weekdaysDay": ["wed"],
+    "weekdaysNight": ["tue"],
+    "periodsDay": {
+      "first": 1,
+      "last": 2
+    },
+    "periodsNight": {
+      "first": 6,
+      "last": 7
+    },
+    "sessions": 16,
+    "notionUrl": "https://rural-justice-1e7.notion.site/20be25e1487a4b7abc79f81cd8f0124d",
+    "moodleUrl": "https://moodle.kic.ac.jp/course/view.php?id=1077",
+    "introVideoUrl": "https://drive.google.com/file/d/1bfb3vuNbzzHqFEZMBc1qyNqhZJ8cSujG/view?usp=drive_link",
+    "academicYear": 2026
+  },
+  {
+    "syllabusNumber": "1204",
+    "code": "F60",
+    "name": "課題形成とデータ分析",
+    "teacher": "平石",
+    "term": "春3期",
+    "weekdaysDay": ["mon", "thu"],
+    "weekdaysNight": ["tue", "fri"],
+    "periodsDay": {
+      "first": 3,
+      "last": 4
+    },
+    "periodsNight": {
+      "first": 6,
+      "last": 7
+    },
+    "sessions": 16,
+    "notionUrl": "https://rural-justice-1e7.notion.site/509fc472f6de40eab09e0b2bbfc527f4",
+    "moodleUrl": "https://moodle.kic.ac.jp/course/view.php?id=1086",
+    "introVideoUrl": "https://drive.google.com/file/d/1bdBTpkKazi1KLdxpFj2Mu5BA3jAebJAJ/view?usp=drive_link",
+    "academicYear": 2026
+  },
+  {
+    "syllabusNumber": "1209",
+    "code": "F70",
+    "name": "ノーコードICT活用",
+    "teacher": "小藪",
+    "term": "春2期",
+    "weekdaysDay": ["sat"],
+    "weekdaysNight": [],
+    "periodsDay": {
+      "first": 3,
+      "last": 4
+    },
+    "periodsNight": null,
+    "sessions": 15,
+    "notionUrl": "https://rural-justice-1e7.notion.site/11a9a1de83344084b252a18f046376c8",
+    "moodleUrl": "https://moodle.kic.ac.jp/course/view.php?id=1084",
+    "introVideoUrl": "https://drive.google.com/file/d/1bioovIIdc6mMUs5DlaB8Kej2ELz9LJ78/view?usp=drive_link",
+    "academicYear": 2026
+  },
+  {
+    "syllabusNumber": "1200",
+    "code": "F80",
+    "name": "技術者倫理",
+    "teacher": "石野",
+    "term": "春1期",
+    "weekdaysDay": ["sat"],
+    "weekdaysNight": [],
+    "periodsDay": {
+      "first": 3,
+      "last": 4
+    },
+    "periodsNight": null,
+    "sessions": 16,
+    "notionUrl": "https://rural-justice-1e7.notion.site/d5a907304a13446f94f9515972da5fe6",
+    "moodleUrl": "https://moodle.kic.ac.jp/course/view.php?id=1076",
+    "introVideoUrl": "https://drive.google.com/file/d/1bbMTZqYez71rfRcxfIoX4uSNJKJpMVcT/view?usp=drive_link",
+    "academicYear": 2026
+  },
+  {
+    "syllabusNumber": "1249",
+    "code": "G11",
+    "name": "Webアプリとデータベース",
+    "teacher": "孫",
+    "term": "秋1期",
+    "weekdaysDay": ["fri"],
+    "weekdaysNight": ["fri"],
+    "periodsDay": {
+      "first": 3,
+      "last": 4
+    },
+    "periodsNight": {
+      "first": 6,
+      "last": 7
+    },
+    "sessions": 15,
+    "notionUrl": "https://rural-justice-1e7.notion.site/fda641d72c0b44aeb4b8a2a6490ff94d",
+    "moodleUrl": "https://moodle.kic.ac.jp/course/view.php?id=1093",
+    "introVideoUrl": "https://drive.google.com/file/d/1a_d4gn8yeuTLtklS3ht6sUzfIFc5JHod/view?usp=drive_link",
+    "academicYear": 2026
+  },
+  {
+    "syllabusNumber": "1245",
+    "code": "G12",
+    "name": "ソフトウェア開発特論",
+    "teacher": "奥田",
+    "term": "秋2期",
+    "weekdaysDay": ["tue"],
+    "weekdaysNight": ["tue"],
+    "periodsDay": {
+      "first": 3,
+      "last": 4
+    },
+    "periodsNight": {
+      "first": 6,
+      "last": 7
+    },
+    "sessions": 15,
+    "notionUrl": "https://rural-justice-1e7.notion.site/a9bb93b44992497687aa8624d2040bcc",
+    "moodleUrl": "https://moodle.kic.ac.jp/course/view.php?id=1101",
+    "introVideoUrl": "https://drive.google.com/drive/folders/1b8A5cdlSAw1ujn_fnz6z5GS_Vw-dWC6u?usp=drive_link",
+    "academicYear": 2026
+  },
+  {
+    "syllabusNumber": "1246",
+    "code": "G13",
+    "name": "ソフトウェア開発演習",
+    "teacher": "奥田",
+    "term": "春1期",
+    "weekdaysDay": ["tue"],
+    "weekdaysNight": ["mon", "tue"],
+    "periodsDay": {
+      "first": 3,
+      "last": 4
+    },
+    "periodsNight": {
+      "first": 6,
+      "last": 7
+    },
+    "sessions": 15,
+    "notionUrl": "https://rural-justice-1e7.notion.site/944d331fe5d4464db9458bc538664564",
+    "moodleUrl": "https://moodle.kic.ac.jp/course/view.php?id=1079",
+    "introVideoUrl": "https://drive.google.com/drive/folders/1bS7aHVEP4KoYM_JuxD9YmXgmCKnSt4AE?usp=drive_link",
+    "academicYear": 2026
+  },
+  {
+    "syllabusNumber": "1216",
+    "code": "G21",
+    "name": "Linux応用",
+    "teacher": "奥田",
+    "term": "秋1期",
+    "weekdaysDay": ["tue"],
+    "weekdaysNight": ["tue"],
+    "periodsDay": {
+      "first": 3,
+      "last": 4
+    },
+    "periodsNight": {
+      "first": 6,
+      "last": 7
+    },
+    "sessions": 15,
+    "notionUrl": "https://rural-justice-1e7.notion.site/49e48866343d49c18be63ee0b3fcf3c3",
+    "moodleUrl": "https://moodle.kic.ac.jp/course/view.php?id=1094",
+    "introVideoUrl": "https://drive.google.com/drive/folders/1avk_yxSEz29XeOr-u6uv5naRNyb8vb8z?usp=drive_link",
+    "academicYear": 2026
+  },
+  {
+    "syllabusNumber": "1227",
+    "code": "G31",
+    "name": "プログラミング特論Java",
+    "teacher": "小藪",
+    "term": "秋1期",
+    "weekdaysDay": ["wed"],
+    "weekdaysNight": ["wed"],
+    "periodsDay": {
+      "first": 1,
+      "last": 2
+    },
+    "periodsNight": {
+      "first": 6,
+      "last": 7
+    },
+    "sessions": 15,
+    "notionUrl": "https://rural-justice-1e7.notion.site/e88ea79e2eda4eefba1c461b4fa0f110",
+    "moodleUrl": "https://moodle.kic.ac.jp/course/view.php?id=1096",
+    "introVideoUrl": "https://drive.google.com/file/d/1aPYRpzBq4KLvqNloF5STlgSkLoXuBQXy/view?usp=drive_link",
+    "academicYear": 2026
+  },
+  {
+    "syllabusNumber": "1241",
+    "code": "G41",
+    "name": "プログラミング特論C",
+    "teacher": "大寺",
+    "term": "秋1期",
+    "weekdaysDay": ["sat"],
+    "weekdaysNight": [],
+    "periodsDay": {
+      "first": 1,
+      "last": 2
+    },
+    "periodsNight": null,
+    "sessions": 16,
+    "notionUrl": "https://rural-justice-1e7.notion.site/e2ecfba74cb4495884372aedde8fc7c2",
+    "moodleUrl": "https://moodle.kic.ac.jp/course/view.php?id=1095",
+    "introVideoUrl": "https://drive.google.com/file/d/1aPkLWXKEtmP0cpeAm9-sdBZMTZKgDO9D/view?usp=drive_link",
+    "academicYear": 2026
+  },
+  {
+    "syllabusNumber": "1293",
+    "code": "G42",
+    "name": "画像処理とAI活用",
+    "teacher": "大寺",
+    "term": "秋2期",
+    "weekdaysDay": ["sat"],
+    "weekdaysNight": [],
+    "periodsDay": {
+      "first": 1,
+      "last": 2
+    },
+    "periodsNight": null,
+    "sessions": 15,
+    "notionUrl": "https://rural-justice-1e7.notion.site/5b8e758e471e4bce8b7deea20cd3392f",
+    "moodleUrl": "https://moodle.kic.ac.jp/course/view.php?id=1100",
+    "introVideoUrl": "https://drive.google.com/file/d/1ahLV7LJcxniLHdHT-GdL2avRsdF5AHas/view?usp=drive_link",
+    "academicYear": 2026
+  },
+  {
+    "syllabusNumber": "1222",
+    "code": "G61",
+    "name": "情報ネットワーク特論",
+    "teacher": "横山",
+    "term": "春1期",
+    "weekdaysDay": [],
+    "weekdaysNight": ["thu"],
+    "periodsDay": null,
+    "periodsNight": {
+      "first": 6,
+      "last": 7
+    },
+    "sessions": 15,
+    "notionUrl": "https://rural-justice-1e7.notion.site/e5d6b64496d44868a28213872e386d86",
+    "moodleUrl": "https://moodle.kic.ac.jp/course/view.php?id=1080",
+    "introVideoUrl": null,
+    "academicYear": 2026
+  },
+  {
+    "syllabusNumber": "1225",
+    "code": "G71",
+    "name": "情報セキュリティ",
+    "teacher": "井上",
+    "term": "春2期",
+    "weekdaysDay": ["tue"],
+    "weekdaysNight": ["tue"],
+    "periodsDay": {
+      "first": 3,
+      "last": 4
+    },
+    "periodsNight": {
+      "first": 6,
+      "last": 7
+    },
+    "sessions": 15,
+    "notionUrl": "https://rural-justice-1e7.notion.site/0487bd9d3c914bfb835df33d9088b827",
+    "moodleUrl": "https://moodle.kic.ac.jp/course/view.php?id=1083",
+    "introVideoUrl": "https://drive.google.com/file/d/1aMM2g6b4q2ofqYu9EIZgdGY8gpbcRDfY/view?usp=drive_link",
+    "academicYear": 2026
+  },
+  {
+    "syllabusNumber": "1210",
+    "code": "G72",
+    "name": "AI演習",
+    "teacher": "岩本",
+    "term": "秋3期",
+    "weekdaysDay": ["mon", "wed", "thu", "fri"],
+    "weekdaysNight": ["mon", "wed", "thu", "fri"],
+    "periodsDay": {
+      "first": 3,
+      "last": 4
+    },
+    "periodsNight": {
+      "first": 6,
+      "last": 7
+    },
+    "sessions": 15,
+    "notionUrl": "https://rural-justice-1e7.notion.site/5ec38edccace42f6a291b23b9c609b67",
+    "moodleUrl": "https://moodle.kic.ac.jp/course/view.php?id=1102",
+    "introVideoUrl": "https://drive.google.com/file/d/1aO7YdivE01vkvFeV2OCyUzlk59JN_tsf/view?usp=drive_link",
+    "academicYear": 2026
+  },
+  {
+    "syllabusNumber": "1292",
+    "code": "G81",
+    "name": "IoT開発",
+    "teacher": "孫",
+    "term": "秋2期",
+    "weekdaysDay": ["mon", "fri"],
+    "weekdaysNight": ["mon", "fri"],
+    "periodsDay": {
+      "first": 3,
+      "last": 4
+    },
+    "periodsNight": {
+      "first": 6,
+      "last": 7
+    },
+    "sessions": 15,
+    "notionUrl": "https://rural-justice-1e7.notion.site/f00a5321951d4e8290605c3a36a6258a",
+    "moodleUrl": "https://moodle.kic.ac.jp/course/view.php?id=1098",
+    "introVideoUrl": "https://drive.google.com/file/d/1agfP7h-PYxiZwaZFi6qjpvcA56Ws5dIk/view?usp=drive_link",
+    "academicYear": 2026
+  },
+  {
+    "syllabusNumber": "1287",
+    "code": "G91",
+    "name": "AI特論",
+    "teacher": "小塩",
+    "term": "秋2期",
+    "weekdaysDay": [],
+    "weekdaysNight": [],
+    "periodsDay": null,
+    "periodsNight": null,
+    "sessions": 15,
+    "notionUrl": "https://rural-justice-1e7.notion.site/dde4351047034d4d8dfba5999dcf074e",
+    "moodleUrl": "https://moodle.kic.ac.jp/course/view.php?id=1099",
+    "introVideoUrl": null,
+    "academicYear": 2026
+  },
+  {
+    "syllabusNumber": "1231",
+    "code": "M11",
+    "name": "プロジェクトマネジメント",
+    "teacher": "伊藤",
+    "term": "秋2期",
+    "weekdaysDay": ["wed"],
+    "weekdaysNight": ["wed"],
+    "periodsDay": {
+      "first": 3,
+      "last": 4
+    },
+    "periodsNight": {
+      "first": 6,
+      "last": 7
+    },
+    "sessions": 16,
+    "notionUrl": "https://rural-justice-1e7.notion.site/92c8d4863ef042e6801fa02cbb25c9ba",
+    "moodleUrl": "https://moodle.kic.ac.jp/course/view.php?id=1097",
+    "introVideoUrl": "https://drive.google.com/file/d/1aTu0l6el3wVPTi4v8DlGOucfficihfUF/view?usp=drive_link",
+    "academicYear": 2026
+  },
+  {
+    "syllabusNumber": "1294",
+    "code": "M21",
+    "name": "要求分析と設計",
+    "teacher": "平石",
+    "term": "春1期",
+    "weekdaysDay": ["thu"],
+    "weekdaysNight": ["fri"],
+    "periodsDay": {
+      "first": 3,
+      "last": 4
+    },
+    "periodsNight": {
+      "first": 6,
+      "last": 7
+    },
+    "sessions": 16,
+    "notionUrl": "https://rural-justice-1e7.notion.site/4b65a06e8883492f8db28b38d10be064",
+    "moodleUrl": "https://moodle.kic.ac.jp/course/view.php?id=1078",
+    "introVideoUrl": "https://drive.google.com/file/d/1aiQEYnBeR_oUwnWLJe9ruIL2kKB_02tR/view?usp=drive_link",
+    "academicYear": 2026
+  },
+  {
+    "syllabusNumber": "1295",
+    "code": "M22",
+    "name": "要求分析と設計演習",
+    "teacher": "平石",
+    "term": "春2期",
+    "weekdaysDay": ["fri"],
+    "weekdaysNight": ["thu"],
+    "periodsDay": {
+      "first": 3,
+      "last": 4
+    },
+    "periodsNight": {
+      "first": 6,
+      "last": 7
+    },
+    "sessions": 16,
+    "notionUrl": "https://rural-justice-1e7.notion.site/5f79efd8d3a54dfda86cf7bdd4f71360",
+    "moodleUrl": "https://moodle.kic.ac.jp/course/view.php?id=1085",
+    "introVideoUrl": "https://drive.google.com/file/d/1akRIBoL4qb-_MMHjarnLW_PuQT4WcWwv/view?usp=drive_link",
+    "academicYear": 2026
+  },
+  {
+    "syllabusNumber": "1296",
+    "code": "M31",
+    "name": "ICTビジネス特論",
+    "teacher": "土田",
+    "term": "春1期",
+    "weekdaysDay": ["thu"],
+    "weekdaysNight": ["thu"],
+    "periodsDay": {
+      "first": 1,
+      "last": 2
+    },
+    "periodsNight": {
+      "first": 6,
+      "last": 7
+    },
+    "sessions": 15,
+    "notionUrl": "https://rural-justice-1e7.notion.site/50525e204cb44f688020e0f0f559b3df",
+    "moodleUrl": "https://moodle.kic.ac.jp/course/view.php?id=1075",
+    "introVideoUrl": "https://drive.google.com/file/d/1Wk8GrAf-Y26pwUQ5SbCYKMm1fL-LRvMv/view?usp=drive_link",
+    "academicYear": 2026
+  },
+  {
+    "syllabusNumber": "1297",
+    "code": "M32",
+    "name": "ICTビジネス演習",
+    "teacher": "土田",
+    "term": "秋1期",
+    "weekdaysDay": ["thu"],
+    "weekdaysNight": ["thu"],
+    "periodsDay": {
+      "first": 3,
+      "last": 4
+    },
+    "periodsNight": {
+      "first": 6,
+      "last": 7
+    },
+    "sessions": 15,
+    "notionUrl": "https://rural-justice-1e7.notion.site/1949aee2ff784d8788128e685044097d",
+    "moodleUrl": "https://moodle.kic.ac.jp/course/view.php?id=1092",
+    "introVideoUrl": "https://drive.google.com/file/d/1WlGge9Ou-PXx7-t90u8HPMSvMY2gj157/view?usp=drive_link",
+    "academicYear": 2026
+  },
+  {
+    "syllabusNumber": "1299",
+    "code": "M41",
+    "name": "ビジネスプロセス特論",
+    "teacher": "二見",
+    "term": "春2期",
+    "weekdaysDay": ["fri"],
+    "weekdaysNight": ["fri"],
+    "periodsDay": {
+      "first": 3,
+      "last": 4
+    },
+    "periodsNight": {
+      "first": 6,
+      "last": 7
+    },
+    "sessions": 15,
+    "notionUrl": "https://rural-justice-1e7.notion.site/c4c4d73af61e4ea7b4bcf36699abb914",
+    "moodleUrl": "https://moodle.kic.ac.jp/course/view.php?id=1082",
+    "introVideoUrl": "https://drive.google.com/file/d/1b4N6BS42lA0Go6jZbQV4S9LDXi9ieIA7/view?usp=drive_link",
+    "academicYear": 2026
+  },
+  {
+    "syllabusNumber": "1290",
+    "code": "M42",
+    "name": "ビジネスプロセス演習",
+    "teacher": "二見",
+    "term": "秋1期",
+    "weekdaysDay": ["fri"],
+    "weekdaysNight": ["fri"],
+    "periodsDay": {
+      "first": 3,
+      "last": 4
+    },
+    "periodsNight": {
+      "first": 5,
+      "last": 6
+    },
+    "sessions": 15,
+    "notionUrl": "https://rural-justice-1e7.notion.site/32693aa7f8ad4e5f9a44f684dfe81d5a",
+    "moodleUrl": "https://moodle.kic.ac.jp/course/view.php?id=1091",
+    "introVideoUrl": "https://drive.google.com/file/d/1aemlxyRAcZkb25o9r9nUDJ5C0YXVpdc9/view?usp=drive_link",
+    "academicYear": 2026
+  },
+  {
+    "syllabusNumber": "1298",
+    "code": "M51",
+    "name": "起業特論",
+    "teacher": "矢野",
+    "term": "春3期",
+    "weekdaysDay": ["sat"],
+    "weekdaysNight": [],
+    "periodsDay": {
+      "first": 3,
+      "last": 4
+    },
+    "periodsNight": null,
+    "sessions": 15,
+    "notionUrl": "https://rural-justice-1e7.notion.site/785d449261d14f299b5c14d5ea5d5fa8",
+    "moodleUrl": "https://moodle.kic.ac.jp/course/view.php?id=1087",
+    "introVideoUrl": "https://drive.google.com/file/d/1aupyQfoArKgEqCpz63sqdMChPNW4dMZw/view?usp=drive_link",
+    "academicYear": 2026
+  },
+  {
+    "syllabusNumber": "1289",
+    "code": "S51",
+    "name": "日本の国際協力－SDG's達成への取組－",
+    "teacher": "高田",
+    "term": "秋1期",
+    "weekdaysDay": [],
+    "weekdaysNight": [],
+    "periodsDay": null,
+    "periodsNight": null,
+    "sessions": 15,
+    "notionUrl": "https://rural-justice-1e7.notion.site/fb258e078a354f41be3a65dda45ee71e",
+    "moodleUrl": "https://moodle.kic.ac.jp/course/view.php?id=1090",
+    "introVideoUrl": null,
+    "academicYear": 2026
+  },
+  {
+    "syllabusNumber": "1272",
+    "code": "S61",
+    "name": "創造性開発演習",
+    "teacher": "炭谷",
+    "term": "春3期",
+    "weekdaysDay": [],
+    "weekdaysNight": ["mon", "wed"],
+    "periodsDay": null,
+    "periodsNight": {
+      "first": 6,
+      "last": 7
+    },
+    "sessions": 15,
+    "notionUrl": "https://rural-justice-1e7.notion.site/736729f60c664b5ca1101edea88c1d7b",
+    "moodleUrl": "https://moodle.kic.ac.jp/course/view.php?id=1089",
+    "introVideoUrl": "https://drive.google.com/file/d/1acfdtrEXXmam9aF_oyjkZaqJEE_LG5YE/view?usp=drive_link",
+    "academicYear": 2026
+  },
+  {
+    "syllabusNumber": "1251",
+    "code": "T11",
+    "name": "探究実践演習",
+    "teacher": "炭谷",
+    "term": "春1期",
+    "weekdaysDay": [],
+    "weekdaysNight": ["mon", "tue"],
+    "periodsDay": null,
+    "periodsNight": {
+      "first": 6,
+      "last": 7
+    },
+    "sessions": 15,
+    "notionUrl": "https://rural-justice-1e7.notion.site/cbf734052ed24bd0af408682169be14b",
+    "moodleUrl": "https://moodle.kic.ac.jp/course/view.php?id=1073",
+    "introVideoUrl": "https://drive.google.com/file/d/1abgEjJQC_aJXmICf_UsweFk-tpao9eOn/view?usp=drive_link",
+    "academicYear": 2026
+  },
+  {
+    "syllabusNumber": "1252",
+    "code": null,
+    "name": "特定課題研究A",
+    "teacher": null,
+    "term": null,
+    "weekdaysDay": [],
+    "weekdaysNight": [],
+    "periodsDay": null,
+    "periodsNight": null,
+    "sessions": null,
+    "notionUrl": "https://rural-justice-1e7.notion.site/a431017816364b45b26c41ddeb9b62d2",
+    "moodleUrl": null,
+    "introVideoUrl": null,
+    "academicYear": 2026
+  },
+  {
+    "syllabusNumber": "1253",
+    "code": null,
+    "name": "特定課題研究B",
+    "teacher": null,
+    "term": null,
+    "weekdaysDay": [],
+    "weekdaysNight": [],
+    "periodsDay": null,
+    "periodsNight": null,
+    "sessions": null,
+    "notionUrl": "https://rural-justice-1e7.notion.site/de58f28fa683450bb917b8a5f7338919",
+    "moodleUrl": null,
+    "introVideoUrl": null,
+    "academicYear": 2026
+  },
+  {
+    "syllabusNumber": null,
+    "code": null,
+    "name": "ICT概論",
+    "teacher": null,
+    "term": null,
+    "weekdaysDay": [],
+    "weekdaysNight": [],
+    "periodsDay": null,
+    "periodsNight": null,
+    "sessions": null,
+    "notionUrl": "https://rural-justice-1e7.notion.site/b48c212da8224c67ad7951a9ea2a2ac7",
+    "moodleUrl": null,
+    "introVideoUrl": null,
+    "academicYear": 2026
+  },
+  {
+    "syllabusNumber": null,
+    "code": null,
+    "name": "課外イベント",
+    "teacher": null,
+    "term": null,
+    "weekdaysDay": [],
+    "weekdaysNight": [],
+    "periodsDay": null,
+    "periodsNight": null,
+    "sessions": null,
+    "notionUrl": "https://rural-justice-1e7.notion.site/e508e92223fe4b0f9abe212ebd623936",
+    "moodleUrl": null,
+    "introVideoUrl": null,
+    "academicYear": 2026
+  }
+]

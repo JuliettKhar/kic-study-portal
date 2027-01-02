@@ -1,0 +1,108 @@
+{
+  "courses": {
+    "title": "履修科目設定",
+    "subtitle": "履修している科目と、昼・夜の履修区分を選択します。",
+    "academicYear": "{year}年度",
+    "backToSchedule": "時間割に戻る",
+    "syllabusNumber": "シラバス番号: {number}",
+    "code": "科目コード: {code}",
+    "noTimetable": "時間割未設定",
+    "timetable": "{days}曜 {periods} ({start}–{end})",
+    "daySeparator": "・",
+    "terms": {
+      "spring1": "春1期",
+      "spring2": "春2期",
+      "spring3": "春3期",
+      "autumn1": "秋1期",
+      "autumn2": "秋2期",
+      "autumn3": "秋3期"
+    },
+    "track": {
+      "day": "昼履修",
+      "night": "夜履修"
+    },
+    "trackShort": {
+      "day": "昼:",
+      "night": "夜:"
+    },
+    "trackOnly": {
+      "day": "昼履修のみ",
+      "night": "夜履修のみ"
+    },
+    "trackOf": "{name}の履修区分",
+    "chooseTrack": "昼履修か夜履修を選択すると追加できます。",
+    "add": "追加",
+    "addCourse": "{name}を追加",
+    "added": "追加済み",
+    "addedCourse": "{name}は追加済み",
+    "remove": "削除",
+    "removeCourse": "{name}を削除",
+    "save": {
+      "label": "変更の保存",
+      "submit": "変更を保存",
+      "reset": "元に戻す",
+      "note": "保存が完了すると、ポータル内の時間割にすぐ反映されます。",
+      "status": {
+        "loading": "履修科目を読み込み中...",
+        "unavailable": "履修科目を読み込めなかったため、変更や保存はできません。",
+        "unchanged": "変更はありません",
+        "changed": "未保存の変更があります",
+        "saving": "保存中...",
+        "saved": "保存しました",
+        "error": "保存できませんでした。もう一度お試しください。",
+        "rejected": "保存できなくなった科目が含まれています。ページを再読み込みして、もう一度選択してください。",
+        "otherAccount": "別のアカウントでログインされているため、保存されませんでした。ページを再読み込みしてください。"
+      }
+    },
+    "leave": {
+      "title": "保存せずに移動しますか？",
+      "text": "未保存の変更があります。このまま移動すると、変更内容は失われます。",
+      "leave": "保存せずに移動",
+      "stay": "このページに残る"
+    },
+    "selected": {
+      "title": "登録中の履修科目",
+      "description": "昼・夜の両方で開講される科目は、履修区分を切り替えることができます。",
+      "empty": "まだ科目がありません。科目カタログから追加してください。",
+      "loading": "履修科目を読み込み中...",
+      "error": "履修科目を読み込めませんでした。",
+      "missing": "科目カタログに掲載されていないため、時間割には反映されません。",
+      "chooseTrack": "昼履修か夜履修を選択すると、時間割に表示されます。"
+    },
+    "overlaps": {
+      "title": "授業の時間が重なっています",
+      "pair": "{first} と {second}",
+      "time": "{term}・{days}曜 {periods}",
+      "note": "このまま保存することもできます。",
+      "count": "授業の重なり: {n}件",
+      "unchecked": "他の科目との重なりは確認できていません。"
+    },
+    "catalog": {
+      "title": "科目カタログから追加",
+      "description": "科目名・シラバス番号・科目コードで検索して追加できます。",
+      "search": "科目を検索",
+      "searchPlaceholder": "科目名・シラバス番号・科目コードで検索...",
+      "trackFilter": "開講区分で絞り込む",
+      "tracks": {
+        "all": "すべて",
+        "day": "昼開講",
+        "night": "夜開講"
+      },
+      "termFilter": "開講期で絞り込む",
+      "allTerms": "すべての期",
+      "results": "{n}科目",
+      "loading": "科目カタログを読み込み中...",
+      "error": "科目カタログを読み込めませんでした。",
+      "retry": "再読み込み",
+      "empty": "条件に合う科目が見つかりませんでした。",
+      "clearFilter": "条件をクリア"
+    },
+    "calendarInfo": {
+      "title": "カレンダーの表示について",
+      "selected": "選択した科目の日時と教室は、大学の共通カレンダーから表示されます。自分のカレンダーからは会議リンクだけを使用します。",
+      "others": "その他の授業と予定は、これまでどおり自分のGoogleカレンダーから表示されます。",
+      "stored": "選択内容は、このブラウザに3月31日まで保存されます。新年度には、もう一度選択してください。",
+      "untouched": "この設定によって、Googleカレンダー本体の予定が変更・削除されることはありません。"
+    }
+  }
+}

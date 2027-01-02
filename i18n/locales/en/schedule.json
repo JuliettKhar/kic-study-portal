@@ -1,0 +1,114 @@
+{
+  "schedule": {
+    "title": "Class Schedule",
+    "subtitle": "{month} Academic Calendar & Overview",
+    "help": {
+      "title": "How the schedule works",
+      "classes": {
+        "label": "Classes",
+        "text": "Dates, times and rooms of the courses you chose in My Courses come from the school's class calendar."
+      },
+      "own": {
+        "label": "Your Google Calendar",
+        "text": "Adds the meeting links of your classes, and your other classes and events."
+      },
+      "deadlines": {
+        "label": "Deadlines",
+        "text": "Google Classroom assignments with a due date that you have not submitted. Overdue ones stay for 7 days. Moodle is not included."
+      },
+      "readOnly": "The portal only reads this information. It never changes your calendar or assignments."
+    },
+    "loading": "Loading...",
+    "term": "Term:",
+    "calendar": {
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "previousWeek": "Previous week",
+      "nextWeek": "Next week",
+      "today": "Today",
+      "addToGoogle": "Add to Google Calendar",
+      "events": "no events | {n} event | {n} events",
+      "deadlines": "{n} assignment due | {n} assignments due",
+      "legend": {
+        "class": "Lecture",
+        "deadline": "Assignment",
+        "exam": "Exam"
+      }
+    },
+    "classes": {
+      "today": "Today's Classes",
+      "onDate": "Classes on {date}",
+      "empty": "No classes on this day"
+    },
+    "classCard": {
+      "online": "Online",
+      "classroom": "Classroom",
+      "hybrid": "Classroom + Online",
+      "period": "Period {period}",
+      "periodRange": "Periods {first}–{last}",
+      "onlineMeeting": "Online meeting",
+      "join": "Join",
+      "joinClass": "Join {title}",
+      "linkHint": "Copy the Meet / Zoom link from Moodle into this event in Google Calendar.",
+      "openEvent": "Open the event",
+      "linkOnMoodle": "No meeting link yet. Check Moodle."
+    },
+    "deadlines": {
+      "title": "Upcoming Deadlines",
+      "today": "Today",
+      "count": "{n} not submitted | {n} not submitted",
+      "submit": "Go to submission",
+      "submitLabel": "Go to submission: {title} (new tab)",
+      "notSubmitted": "Not submitted",
+      "overdue": "Overdue",
+      "opensClassroom": "Opens Classroom in a new tab",
+      "showAll": "Show all ({n})",
+      "showLess": "Show less",
+      "empty": "No upcoming deadlines",
+      "emptyIncomplete": "No upcoming deadlines in the courses that loaded",
+      "incomplete": "Some assignments could not be loaded, so deadlines may be missing.",
+      "coverage": "Only Google Classroom assignments are shown. Check Moodle for the others.",
+      "openMoodle": "Open Moodle",
+      "retry": "Try again",
+      "errors": {
+        "scopeMissing": "Access to Google Classroom is not granted.",
+        "rateLimited": "Google is receiving too many requests. Try again in a few minutes.",
+        "forbidden": "Google refused access to Classroom.",
+        "unavailable": "Could not load the deadlines from Google Classroom."
+      }
+    },
+    "exams": {
+      "title": "Upcoming Exams",
+      "planned": "Planned",
+      "format": "Format: {format}",
+      "empty": "No upcoming exams",
+      "error": "Could not load the exams"
+    },
+    "notice": {
+      "incomplete": "Some calendars could not be loaded, so classes may be missing or out of date.",
+      "noClasses": "No classes found this month in your calendars or for your selected courses.",
+      "chooseCourses": "Choose the courses you take, and their classes will appear here.",
+      "grantAccess": "Sign in again and allow access",
+      "copyClasses": "You can also open the school calendar with \"Add to Google Calendar\" and copy classes to your own calendar."
+    },
+    "errors": {
+      "scopeMissing": "Access to Google Calendar is not granted.",
+      "rateLimited": "Google is receiving too many requests. Reload the page in a few minutes.",
+      "forbidden": "Google refused access to the calendar.",
+      "unavailable": "Could not load the schedule from Google Calendar. Reload the page in a few minutes."
+    },
+    "export": {
+      "title": "Add classes to your calendar app",
+      "content": "Download the classes of your selected courses, from today to March 31, as an .ics file.",
+      "snapshot": "The file does not update itself. Import it into a separate calendar, so that it is easy to delete later.",
+      "download": "Download .ics",
+      "retry": "Try again",
+      "loading": "Preparing the file...",
+      "done": "Downloaded.",
+      "doneIncomplete": "Downloaded, but some of your own calendars could not be loaded. Meeting links may be missing.",
+      "empty": "The school calendar has no classes of your selected courses until March 31.",
+      "noCourses": "To download your classes, first select the courses you take.",
+      "error": "The file could not be created. The school's class calendar may not have loaded."
+    }
+  }
+}

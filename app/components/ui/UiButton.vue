@@ -73,7 +73,9 @@ withDefaults(
   }
 
   // `:hover` still matches a disabled button, so hover styles are opted out explicitly.
-  &:disabled {
+  // `aria-disabled` is for buttons that stay focusable; the caller ignores their clicks.
+  &:disabled,
+  &[aria-disabled='true'] {
     opacity: 0.5;
     cursor: not-allowed;
   }
@@ -82,7 +84,7 @@ withDefaults(
     background: var(--color-primary);
     color: var(--color-on-primary);
 
-    &:hover:not(:disabled) {
+    &:hover:not(:disabled, [aria-disabled='true']) {
       background: color-mix(in srgb, var(--color-primary) 88%, var(--color-on-surface));
     }
   }
@@ -91,7 +93,7 @@ withDefaults(
     border-color: var(--color-outline-variant);
     color: var(--color-on-surface-variant);
 
-    &:hover:not(:disabled) {
+    &:hover:not(:disabled, [aria-disabled='true']) {
       background: var(--color-surface-subtle);
     }
   }
@@ -100,7 +102,7 @@ withDefaults(
     border-color: color-mix(in srgb, var(--color-error) 40%, transparent);
     color: var(--color-error);
 
-    &:hover:not(:disabled) {
+    &:hover:not(:disabled, [aria-disabled='true']) {
       background: color-mix(in srgb, var(--color-error) 8%, transparent);
     }
 

@@ -6,13 +6,16 @@
   >
     <header v-if="title || $slots.actions" class="ui-card__header">
       <h2 v-if="title" :id="titleId" class="ui-card__title">
-        <Icon
-          v-if="icon"
-          :name="icon"
-          class="ui-card__icon"
-          :class="`ui-card__icon--${iconTone}`"
-          aria-hidden="true"
-        />
+        <!-- For an icon that differs between layouts; otherwise use the `icon` prop. -->
+        <slot name="icon">
+          <Icon
+            v-if="icon"
+            :name="icon"
+            class="ui-card__icon"
+            :class="`ui-card__icon--${iconTone}`"
+            aria-hidden="true"
+          />
+        </slot>
         {{ title }}
       </h2>
 
@@ -24,9 +27,9 @@
 </template>
 
 <script setup lang="ts">
-/** The two surface levels defined in docs/design/design.md: bordered content, or raised. */
-export type UiCardVariant = 'outlined' | 'raised'
-export type UiCardIconTone = 'primary' | 'error'
+/** Surfaces defined in docs/design/design.md: bordered content, raised, or translucent panel. */
+export type UiCardVariant = 'outlined' | 'raised' | 'glass'
+export type UiCardIconTone = 'primary' | 'error' | 'error-strong' | 'tertiary'
 
 withDefaults(
   defineProps<{
@@ -65,6 +68,15 @@ const titleId = useId()
     box-shadow: var(--shadow-card);
   }
 
+  &--glass {
+    border: 1px solid var(--color-outline-subtle);
+    // No radius token is 16px.
+    border-radius: 1rem;
+    background: color-mix(in srgb, var(--color-surface-lowest) 70%, transparent);
+    box-shadow: var(--shadow-chip);
+    backdrop-filter: blur(5px);
+  }
+
   &__header {
     display: flex;
     align-items: center;
@@ -74,6 +86,11 @@ const titleId = useId()
     margin-bottom: var(--space-md);
     padding-bottom: var(--space-sm);
     border-bottom: 1px solid color-mix(in srgb, var(--color-outline-variant) 30%, transparent);
+  }
+
+  &--glass &__header {
+    padding-bottom: 0;
+    border-bottom: none;
   }
 
   &__title {
@@ -97,6 +114,21 @@ const titleId = useId()
     &--error {
       color: var(--color-error);
     }
+
+    &--error-strong {
+      color: var(--color-error-text);
+    }
+
+    &--tertiary {
+      color: var(--color-tertiary-container);
+    }
+  }
+
+  // A rule of the variant: see "Glass Panels" in docs/design/design.md.
+  @media (min-width: bp.$tablet) {
+    &--glass &__title {
+      line-height: 1.75rem;
+    }
   }
 
   @media (max-width: bp.$mobile - 0.02px) {
@@ -109,6 +141,14 @@ const titleId = useId()
 
     &__icon {
       font-size: 0.9375rem;
+    }
+  }
+
+  // Enlarged text on a phone or a tablet (`rem` is the browser's text size): beside the actions the
+  // title would leave the card on the left, where it cannot be scrolled to.
+  @media (max-width: 18rem), (min-width: bp.$mobile) and (max-width: 40rem) {
+    &--glass &__header {
+      flex-wrap: wrap;
     }
   }
 }

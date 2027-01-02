@@ -118,7 +118,14 @@ Troubleshooting: a redirect to `/login?error=domain` means the account is outsid
 domain — the dev server log prints the rejected and the expected one. An empty
 `NUXT_AUTH_ALLOWED_DOMAIN=` causes it too, as it overrides the default instead of falling back.
 
-Flow and scopes: `docs/architecture/adr/ADR-0003-authentication.md`.
+The class schedule shows the courses you select in My courses (`/settings/courses`) and the classes in your own Google
+calendars, so select a course or copy a class there to see data.
+`NUXT_PUBLIC_CLASS_CALENDAR_ID` overrides the ID of the shared KIC calendar; the default works for everyone.
+Its deadlines panel shows your unsubmitted Google Classroom assignments. `NUXT_PUBLIC_MOODLE_URL` overrides the
+Moodle address linked there.
+
+Flow and scopes: `docs/architecture/adr/ADR-0003-authentication.md`. Schedule source:
+`docs/architecture/adr/ADR-0005-schedule-data-source.md`.
 
 ### 4. Start the development server
 
@@ -135,6 +142,9 @@ The application will be available at:
 `/debug/google` checks the Google API client after signing in: token refresh, missing scopes,
 revoked access and the redirect to `/login`. The page is removed from production builds and its
 API (`/api/debug/google`) answers 404 there. Steps and expected results: issue #37, "Manual testing".
+
+`/api/debug/kic-classes?year=2026` downloads the shared KIC class calendar of an academic year as JSON:
+title, start and end of every event. Sign in first. It answers 404 in production builds. Do not commit the file.
 
 ---
 
@@ -206,6 +216,7 @@ Before considering the implementation complete, run:
 
 ```bash
 npm run check
+npm test
 npm run build
 ```
 
@@ -304,7 +315,7 @@ Implementation
   ↓
 Self-review
   ↓
-npm run check + npm run build
+npm run check + npm test + npm run build
   ↓
 AI code review
   ↓
@@ -321,6 +332,34 @@ Merge to main
 
 ---
 
+## Updating the course catalog
+
+`server/data/kic-courses.json` holds the courses behind `GET /api/courses`. Update it once a year, around
+April, when the class calendar and the Moodle course pages of the new academic year (April 1 – March 31) exist.
+Why it is a file: `docs/architecture/adr/ADR-0006-course-catalog.md`.
+
+1. **Days and periods: compare them with the [KIC class calendar](https://calendar.google.com/calendar/embed?src=kic.ac.jp_7ua3vkq97tjm0s5i37cr46bhv0%40group.calendar.google.com&ctz=Asia%2FTokyo), not with Notion.**
+   The Notion database has one list of periods for both tracks, and it is out of date. Search the calendar for each
+   syllabus number or course code, or download the year with `/api/debug/kic-classes` (see "Debug tools"):
+   - a class that starts in period 5 or later belongs to the night track (`weekdaysNight`, `periodsNight`), any other
+     to the day track (`weekdaysDay`, `periodsDay`);
+   - a track has at least four classes; fewer are single classes moved to another time, not a track of their own;
+   - list a weekday only when the track has at least two classes on it: a single one is a moved class;
+   - take the periods most classes of the track have; the last class is often shorter. The period table is in
+     `shared/utils/periods.ts`;
+   - when a course is not in the calendar, leave the weekdays empty and the periods `null`, even if it had them last year.
+2. **Moodle:** replace `moodleUrl`. Every course gets a new page each year.
+3. **Syllabi:** compare the new PDFs with the stored data (name, teacher, term, number of sessions) and change only
+   what differs. Grading, exam sessions and guest teachers are optional; a person has to check them before they are
+   added, because text comes out of the PDF tables in the wrong order.
+4. Set `academicYear` of every course to the year whose calendar you compared, e.g. 2026 for April 2026 – March 2027.
+5. Run `npm test`. It names the record and the field when something is invalid, and the server refuses to start
+   with such a file.
+
+The repository is public: do not add meeting links, staff contacts or personal notes. Unknown fields are refused.
+
+---
+
 ## Available Commands
 
 | Command                | Purpose                                 |
@@ -332,6 +371,7 @@ Merge to main
 | `npm run format:check` | Check formatting                        |
 | `npm run typecheck`    | Run Nuxt / TypeScript type checking     |
 | `npm run check`        | Run lint, formatting, and type checks   |
+| `npm test`             | Run the unit tests in `test/unit/`      |
 | `npm run build`        | Create a production build               |
 | `npm run preview`      | Preview the production build locally    |
 

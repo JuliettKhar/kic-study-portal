@@ -28,12 +28,26 @@ export default defineNuxtConfig({
       {
         code: 'ja',
         language: 'ja-JP',
-        files: ['ja/common.json', 'ja/nav.json', 'ja/auth.json', 'ja/dashboard.json'],
+        files: [
+          'ja/common.json',
+          'ja/nav.json',
+          'ja/auth.json',
+          'ja/dashboard.json',
+          'ja/schedule.json',
+          'ja/courses.json',
+        ],
       },
       {
         code: 'en',
         language: 'en-US',
-        files: ['en/common.json', 'en/nav.json', 'en/auth.json', 'en/dashboard.json'],
+        files: [
+          'en/common.json',
+          'en/nav.json',
+          'en/auth.json',
+          'en/dashboard.json',
+          'en/schedule.json',
+          'en/courses.json',
+        ],
       },
     ],
     detectBrowserLanguage: {
@@ -45,6 +59,13 @@ export default defineNuxtConfig({
     auth: {
       // Google Workspace domain allowed to sign in, override with NUXT_AUTH_ALLOWED_DOMAIN.
       allowedDomain: 'st.kic.ac.jp',
+    },
+    public: {
+      // Linked where the portal shows only Google Classroom. Override with NUXT_PUBLIC_MOODLE_URL.
+      moodleUrl: 'https://moodle.kic.ac.jp',
+      // Shared KIC class calendar: linked from the schedule page and never read as the student's own.
+      // Override with NUXT_PUBLIC_CLASS_CALENDAR_ID.
+      classCalendarId: 'kic.ac.jp_7ua3vkq97tjm0s5i37cr46bhv0@group.calendar.google.com',
     },
   },
   $production: {

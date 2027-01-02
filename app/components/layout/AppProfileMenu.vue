@@ -38,6 +38,11 @@
 
           <hr class="app-profile-menu__divider" />
 
+          <NuxtLink to="/settings/courses" class="app-profile-menu__item" @click="isOpen = false">
+            <Icon name="lucide:list-checks" class="app-profile-menu__item-icon" />
+            {{ $t('common.myCourses') }}
+          </NuxtLink>
+
           <button
             type="button"
             class="app-profile-menu__item app-profile-menu__item--danger"
@@ -54,6 +59,7 @@
 
 <script setup lang="ts">
 const { user, clear } = useUserSession()
+const nuxtApp = useNuxtApp()
 
 const root = useTemplateRef('root')
 const trigger = useTemplateRef('trigger')
@@ -90,6 +96,11 @@ onMounted(() => document.addEventListener('pointerdown', onDocumentPointerDown))
 onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocumentPointerDown))
 
 async function signOut() {
+  closeAndFocusTrigger()
+  const attempt = { isRefused: false }
+  await nuxtApp.callHook('portal:sign-out', attempt)
+  if (attempt.isRefused) return
+
   await clear()
   await navigateTo('/login')
 }
@@ -193,7 +204,12 @@ async function signOut() {
     font-family: var(--font-ui);
     font-size: var(--font-size-body-sm);
     text-align: left;
+    text-decoration: none;
     cursor: pointer;
+
+    &:hover {
+      background: var(--color-surface-container);
+    }
 
     &:focus-visible {
       outline: 2px solid var(--color-primary);
