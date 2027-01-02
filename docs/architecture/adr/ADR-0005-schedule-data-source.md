@@ -40,6 +40,18 @@ Options considered:
 - **Without selected courses, terms and presentations are all that leaves the shared calendar.** Its classes and other events, e.g. holidays and guidance, are dropped on the server.
 - **Without selected courses, the shared calendar does not decide whether the answer is complete.** If it fails, only the term and the presentations are missing and nothing is reported. If none of the student's own calendars can be read, the request fails even when the shared one was read.
 
+### Download as an `.ics` file
+
+`GET /api/schedule/export` returns the classes as a file for other calendar apps (#76). Writing to Google Calendar instead would need a write scope and a new consent from every student (ADR-0003).
+
+- **Only classes of selected courses from the shared KIC calendar**, by the same filter as on the page. Classes from the student's own calendars would be duplicated when the file is imported back, so courses without classes in the shared calendar are missing in the file too.
+- **From today (JST) to March 31 of the academic year.** The server sets the days; the limit of 42 days of `/api/schedule` stays as it is.
+- **The title keeps the KIC format** (`1290 M42: course / teacher`). The schedule therefore recognises an imported class and does not show it twice, whichever calendar it was imported into. If the course is no longer selected, the imported classes count as the student's own and stay until they are deleted.
+- **A line in the description marks the class as exported.** Its meeting link is from the day of the download, so the link of any other event of that class wins, including the one of the shared calendar. Without another link it is used, because the student may have added it there.
+- **The `UID` is a hash of the ID of the Google event.** It stays the same when the class is moved, and it is not the `UID` of the KIC event. An event that the school deletes and creates again gets a new one.
+- **Without the shared calendar there is no file**, because it would be incomplete. When only the student's own calendars fail, the file is sent with the header `x-schedule-incomplete`, and the page says that meeting links may be missing.
+- **The file is written by our own code**, in UTC and without a dependency: it needs only a few properties of RFC 5545.
+
 ### General rules
 
 - **The shared KIC calendar is never shown unfiltered.** Without a selection only its terms and presentations are used, and it is skipped among the student's calendars even when they subscribe to it. It is recognised by `runtimeConfig.public.classCalendarId`; with an empty ID the endpoint fails instead of showing every course.
@@ -53,6 +65,7 @@ Options considered:
 
 - Every schedule request reads the shared calendar, also for students without selected courses. Their classes wait for it: a calendar that does not answer holds the page for 10 seconds, the timeout of one Google request. That is one request per 250 events, and the busiest month of 2026 has 50.
 - The student has to select their courses or copy their classes once; until then the page is empty and explains how.
+- A downloaded file is a snapshot: later changes do not reach the imported classes.
 - Copied events of courses that are not selected do not receive later changes of time, room or cancellation.
 - A day class that is moved to the evening, for a course with both tracks, is shown to the night students and not to the day ones: the calendar names no track.
 - Exams need the course catalog (#58), deadlines the coursework endpoint (#18).
