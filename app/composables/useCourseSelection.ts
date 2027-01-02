@@ -122,6 +122,7 @@ export function useCourseSelection() {
   )
 
   const isAskingToLeave = ref(false)
+  let hasAgreedToLeave = false
   let resolveLeave: ((leave: boolean) => void) | undefined
 
   /** Answer to the question whether to leave without saving. */
@@ -142,10 +143,17 @@ export function useCourseSelection() {
   // stays here, because leaving would lose both the message and the draft. Sign-in is let through: a lost
   // session redirects there from inside the request, which would otherwise wait for itself.
   onBeforeRouteLeave(async (to) => {
-    if (to.path === '/login') return answerLeave(false)
+    if (to.path === '/login' || hasAgreedToLeave) return answerLeave(false)
     if (request.value === 'saving' && !(await running)) return false
     // Also after a save: the draft can have changed while it was on its way.
-    if (hasUnsavedChanges.value) return askToLeave()
+    if (!hasUnsavedChanges.value) return
+
+    const isRepeated = isAskingToLeave.value
+    if (!(await askToLeave())) return false
+    hasAgreedToLeave = true
+    // Refusing the earlier Back moved the browser history, so the address would not match the page:
+    // open the page as a new entry instead.
+    if (isRepeated) return to.fullPath
   })
 
   // Closing and reloading the tab: the browser asks in its own words.
