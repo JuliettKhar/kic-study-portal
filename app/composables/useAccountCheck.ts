@@ -1,14 +1,14 @@
 /**
  * Another student can sign in, or this one sign out, from a second tab. When somebody comes back to
- * this tab, the page starts again if it was opened for someone else, so it does not go on showing
- * the data of the first student. To be called in the setup of a page with a student's data.
+ * this tab, the page starts again for the student who is signed in now, or goes to the login page,
+ * so it does not go on showing the data of the first one. To be called in the setup of a page with
+ * a student's data.
  *
- * `onOtherStudent` runs before that, to give up what only the first student could have saved.
+ * `onAccountGone` runs before that, to give up what can no longer be saved. Otherwise the browser
+ * would ask about unsaved changes, and "Cancel" would keep the data on the screen.
  */
-export function useAccountCheck(onOtherStudent?: () => void) {
+export function useAccountCheck(onAccountGone?: () => void) {
   const { user } = useUserSession()
-  /** The account this tab has reacted to, so that a refused reload is not asked for again. */
-  let handledId = user.value?.id
   let isRunning = false
 
   async function check() {
@@ -17,16 +17,10 @@ export function useAccountCheck(onOtherStudent?: () => void) {
     isRunning = true
     try {
       const session = await $fetch<{ user?: { id: string } }>('/api/_auth/session', { retry: 0 })
-      const id = session.user?.id
-      const isHandled = id === handledId
-      handledId = id
-      if (isHandled || id === user.value?.id) return
+      if (session.user?.id === user.value?.id) return
 
-      // Signed out only: with unsaved changes the browser asks first, as the same student can return.
-      if (id) {
-        onOtherStudent?.()
-        await nextTick()
-      }
+      onAccountGone?.()
+      await nextTick()
       reloadNuxtApp({ force: true })
     } catch {
       // Offline, for example. The server still refuses this page's requests for another student.

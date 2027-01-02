@@ -120,7 +120,7 @@ export function useCourseSelection() {
     () => request.value === 'saving' || (isChanged.value && request.value !== 'otherAccount'),
   )
 
-  /** Another student has signed in: the draft is not theirs, and it can no longer be saved. */
+  /** The student of this page is no longer signed in, so the draft can no longer be saved. */
   function giveUp() {
     request.value = 'otherAccount'
   }
