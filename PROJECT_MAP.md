@@ -18,6 +18,8 @@ flowchart LR
   Portal -->|"via $api"| ScheduleApi["Schedule API handler"]
   ScheduleApi --> GoogleClient
   GoogleClient -->|"reads the student's calendars"| Calendar["Google Calendar"]
+  CoursesApi["Course catalog API handlers"] -->|"reads"| Catalog["Course catalog JSON in the repository"]
+  Portal -.->|"planned consumer"| CoursesApi
   Portal -.->|"planned student data"| Classroom["Google Classroom"]
   Portal -.->|"planned integration"| Moodle["Moodle"]
   Portal -.->|"planned persistence"| Database["PostgreSQL"]
@@ -73,6 +75,7 @@ flowchart TD
 | Dashboard | [Dashboard page](app/pages/index.vue) | Composes [welcome](app/components/dashboard/WelcomeSection.vue), [today's classes](app/components/dashboard/TodayClassesSection.vue), [upcoming deadline](app/components/dashboard/DeadlinesWidget.vue), and [placeholder cards](app/components/ui/UiPlaceholderCard.vue). The classes section renders [class cards](app/components/dashboard/ClassCard.vue). |
 | Class schedule | [Schedule page](app/pages/schedule.vue) | Owns the selected day and month, loads months through [useSchedule](app/composables/useSchedule.ts) and composes the [month calendar](app/components/schedule/MonthCalendar.vue) with the class, deadline and exam panels, which share [SchedulePanel](app/components/schedule/SchedulePanel.vue) for loading, empty and error states. The [model and JST date helpers](shared/utils/schedule.ts) and [link checks](shared/utils/links.ts) are shared with the server; [calendar display helpers](app/utils/schedule.ts) are not. Deadlines and exams are not connected yet. Days are JST `YYYY-MM-DD` strings, so a `Date` in local time must not be used for them. |
 | Schedule data | [Schedule handler](server/api/schedule.get.ts) | [student-schedule](server/utils/student-schedule.ts) reads every calendar of the student except the shared KIC one, and the [mapper](server/utils/schedule-mapper.ts) validates events and recognises classes by their title. Both are free of Nuxt imports, so the [unit tests](test/unit/) run them directly. See the [schedule ADR](docs/architecture/adr/ADR-0005-schedule-data-source.md). |
+| Course catalog | [getCourseCatalog](server/utils/course-catalog.ts) | The only way to read the [catalog file](server/data/kic-courses.json). The [parser](server/utils/course-parser.ts) validates it, and a [Nitro plugin](server/plugins/course-catalog.ts) runs that at startup. The [model](shared/utils/courses.ts) and the [period table](shared/utils/periods.ts) are shared with the client. Its days and periods are for display only: the track of a scheduled class follows from the time of its event. No page uses the catalog yet. See the [catalog ADR](docs/architecture/adr/ADR-0006-course-catalog.md) and the yearly update in the [README](README.md#updating-the-course-catalog). |
 | UI primitives and theme | [UI components](app/components/ui/), [stylesheet entry](app/assets/styles/main.scss) | The global stylesheet loads the Academic Clarity theme and base styles. Components consume semantic CSS variables. See the [design specification](docs/design/design.md), [styling ADR](docs/architecture/adr/ADR-0001-frontend-styling-architecture.md), and [icon ADR](docs/architecture/adr/ADR-0002-icon-library.md). |
 | Localization | [Nuxt configuration](nuxt.config.ts), [Japanese messages](i18n/locales/ja/), [English messages](i18n/locales/en/) | Japanese is the default. The [i18n configuration](i18n/i18n.config.ts) sets English as the message fallback, and the [app root](app/app.vue) sets the document language. Both locales share URLs. See the [i18n ADR](docs/architecture/adr/ADR-0004-internationalisation.md). |
 
@@ -86,6 +89,8 @@ flowchart TD
 | `GET /auth/google` | [Google OAuth handler](server/routes/auth/google.get.ts) | Public OAuth entry and callback. A session is created only for the configured Workspace domain. |
 | `GET /debug/google` | [Google debug page](app/pages/debug/google.vue) | Development tool for manually checking the Google API client. The production config removes the page. |
 | `GET /api/schedule?from&to` | [Schedule handler](server/api/schedule.get.ts) | Classes and day events for up to 42 JST days. Requires a session and the Calendar scope. Google failures use the [shared codes](shared/utils/google-errors.ts); a bad range is 400 `schedule_invalid_range`. |
+| `GET /api/courses` | [Course list handler](server/api/courses/index.get.ts) | Every course of the catalog. Requires a session. |
+| `GET /api/courses/[syllabusNumber]` | [Course handler](server/api/courses/[syllabusNumber].get.ts) | One course by syllabus number or, failing that, course code. Requires a session; an unknown course is 404 `course_not_found`. |
 | `GET /api/debug/google` | [Google debug handler](server/api/debug/google.get.ts) | Authenticated development endpoint for Google user info, refresh, and scope checks. Can modify the caller's session. Returns 404 outside development. |
 
 Nuxt Auth Utils supplies the session read and clear endpoints. App calls to its own API can use [`$api`](app/plugins/google-api.ts), which forwards the session cookie during SSR and redirects to sign-in on a 401.

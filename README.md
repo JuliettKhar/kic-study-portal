@@ -326,6 +326,33 @@ Merge to main
 
 ---
 
+## Updating the course catalog
+
+`server/data/kic-courses.json` holds the courses behind `GET /api/courses`. Update it once a year, around
+April, when the class calendar and the Moodle course pages of the new academic year (April 1 – March 31) exist.
+Why it is a file: `docs/architecture/adr/ADR-0006-course-catalog.md`.
+
+1. **Days and periods: compare them with the [KIC class calendar](https://calendar.google.com/calendar/embed?src=kic.ac.jp_7ua3vkq97tjm0s5i37cr46bhv0%40group.calendar.google.com&ctz=Asia%2FTokyo), not with Notion.**
+   The Notion database has one list of periods for both tracks, and it is out of date. Search the calendar for each
+   syllabus number or course code:
+   - a class that starts in period 6 or later belongs to the night track (`weekdaysNight`, `periodsNight`), any other
+     to the day track (`weekdaysDay`, `periodsDay`);
+   - list a weekday only when the track has at least two classes on it: a single one is a moved class;
+   - take the periods most classes of the track have; the last class is often shorter. The period table is in
+     `shared/utils/periods.ts`;
+   - when a course is not in the calendar, leave the weekdays empty and the periods `null`.
+2. **Moodle:** replace `moodleUrl`. Every course gets a new page each year.
+3. **Syllabi:** compare the new PDFs with the stored data (name, teacher, term, number of sessions) and change only
+   what differs. Grading, exam sessions and guest teachers are optional; a person has to check them before they are
+   added, because text comes out of the PDF tables in the wrong order.
+4. Set `academicYear` of the courses you checked to the year in which the academic year starts.
+5. Run `npm test`. It names the record and the field when something is invalid, and the server refuses to start
+   with such a file.
+
+The repository is public: do not add meeting links, staff contacts or personal notes. Unknown fields are refused.
+
+---
+
 ## Available Commands
 
 | Command                | Purpose                                 |
