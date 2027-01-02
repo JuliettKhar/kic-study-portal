@@ -79,13 +79,16 @@ function addLinks(
         Number(b.item.startTime === session.item.startTime) -
         Number(a.item.startTime === session.item.startTime),
     )
+  const findLink = (isExportedCopy: boolean) =>
+    matches.find((own) => own.item.meetingUrl && own.isExportedCopy === isExportedCopy)?.item
+      .meetingUrl
 
   return {
     ...session,
     item: {
       ...session.item,
-      meetingUrl:
-        matches.find(({ item }) => item.meetingUrl)?.item.meetingUrl ?? session.item.meetingUrl,
+      // An exported copy comes last: its link is from the day of the download and may be outdated.
+      meetingUrl: findLink(false) ?? session.item.meetingUrl ?? findLink(true),
       // Where the student can add a link that is still missing.
       eventUrl: matches.find(({ item }) => item.eventUrl)?.item.eventUrl,
     },
@@ -93,31 +96,36 @@ function addLinks(
 }
 
 /**
- * Combines the classes of the student's calendars with those of the shared one, which holds every
- * course and therefore only ever passes through the filter here. Call it only when the shared
- * calendar was read: without it, nothing may be concluded from a missing class.
+ * Splits off the classes of the selected courses. The shared calendar holds every course and
+ * therefore only ever passes through the filter here. Call it only when that calendar was read:
+ * without it, nothing may be concluded from a missing class.
  */
-export function applySelection(
+export function selectClasses(
   own: ClassCandidate[],
   shared: ClassCandidate[],
-  selected: readonly SelectedCourse[],
-): ClassCandidate[] {
+  courses: readonly SelectedCourse[],
+): {
+  /** From the shared calendar, with the links of the student's events. */
+  selected: ClassCandidate[]
+  /** The student's own events that are classes of their own. */
+  others: ClassCandidate[]
+} {
   let others = own
-  const classes: ClassCandidate[] = []
+  const selected: ClassCandidate[] = []
 
-  for (const course of selected) {
+  for (const course of courses) {
     const sharedOfCourse = shared.filter((item) => item.syllabusNumber === course.syllabusNumber)
     // The school does not publish classes of such a course, so the student's events are all there is.
     if (!course.hasTimetable && sharedOfCourse.length === 0) continue
 
     const ownOfCourse = others.filter((item) => isOfCourse(item, course))
     others = others.filter((item) => !isOfCourse(item, course))
-    classes.push(
+    selected.push(
       ...sharedOfCourse
         .filter((item) => !course.track || getTrack(item) === course.track)
         .map((item) => addLinks(item, sharedOfCourse, ownOfCourse)),
     )
   }
 
-  return [...others, ...classes]
+  return { selected, others }
 }

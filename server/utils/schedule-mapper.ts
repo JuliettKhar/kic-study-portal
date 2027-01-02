@@ -39,8 +39,15 @@ export interface ClassCandidate {
   courseCode: string
   /** Tells apart two groups of one course at the same time; may be missing in a student's event. */
   syllabusNumber?: string
+  /** Google's ID of the event. Not part of `item`, because it must not leave the server. */
+  eventId?: string
+  /** Imported from a file of the portal, so its meeting link may be an old one. */
+  isExportedCopy: boolean
   item: ScheduleClass
 }
+
+/** Line in the description of every exported class, which tells the imported copy apart (#76). */
+export const EXPORT_MARK = 'KIC Study Portalから書き出し / Exported from KIC Study Portal'
 
 /** Start times vary by some minutes, so a class slightly touching a period does not take it. */
 const MIN_PERIOD_OVERLAP_MIN = 30
@@ -256,6 +263,8 @@ function toClass(event: unknown, calendar: StudentCalendar): ClassCandidate | nu
     key: `${course.courseCode}-${session}`,
     courseCode: course.courseCode,
     syllabusNumber: course.syllabusNumber,
+    eventId: readString(event, 'id'),
+    isExportedCopy: description?.includes(EXPORT_MARK) ?? false,
     item: {
       id: `${course.syllabusNumber ?? course.courseCode}-${session}`,
       date: start.date,
@@ -369,9 +378,12 @@ export function mergeDayEvents(
   return merged
 }
 
-/** How useful a duplicate is: a meeting link first, then an event the student can edit. */
-function getWeight(item: ScheduleClass): number {
-  return (item.meetingUrl ? 2 : 0) + (item.eventUrl ? 1 : 0)
+/**
+ * How useful a duplicate is: a meeting link first, then an event that is not an exported copy, then
+ * one the student can edit.
+ */
+function getWeight({ item, isExportedCopy }: ClassCandidate): number {
+  return (item.meetingUrl ? 4 : 0) + (isExportedCopy ? 0 : 2) + (item.eventUrl ? 1 : 0)
 }
 
 function isSameSession(a: ClassCandidate, b: ClassCandidate): boolean {
@@ -381,7 +393,7 @@ function isSameSession(a: ClassCandidate, b: ClassCandidate): boolean {
 }
 
 /** One entry per session when a class is both copied and subscribed to, ordered by time. */
-export function mergeClasses(candidates: ClassCandidate[]): ScheduleClass[] {
+export function mergeCandidates(candidates: ClassCandidate[]): ClassCandidate[] {
   const sessions: ClassCandidate[] = []
 
   for (const candidate of candidates) {
@@ -392,10 +404,17 @@ export function mergeClasses(candidates: ClassCandidate[]): ScheduleClass[] {
       continue
     }
     known.syllabusNumber ??= candidate.syllabusNumber
-    if (getWeight(candidate.item) > getWeight(known.item)) known.item = candidate.item
+    if (getWeight(candidate) > getWeight(known)) {
+      known.item = candidate.item
+      known.isExportedCopy = candidate.isExportedCopy
+    }
   }
 
-  return sessions
-    .map(({ item }) => item)
-    .sort((a, b) => `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`))
+  return sessions.sort(({ item: a }, { item: b }) =>
+    `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`),
+  )
+}
+
+export function mergeClasses(candidates: ClassCandidate[]): ScheduleClass[] {
+  return mergeCandidates(candidates).map(({ item }) => item)
 }

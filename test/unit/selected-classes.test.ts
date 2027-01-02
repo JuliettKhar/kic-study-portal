@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { getCourseCatalog } from '../../server/utils/course-catalog.ts'
+import { EXPORT_MARK } from '../../server/utils/schedule-mapper.ts'
 import { toSelectedCourses } from '../../server/utils/selected-classes.ts'
 import type { SelectedCourse } from '../../server/utils/selected-classes.ts'
 import { readStudentSchedule } from '../../server/utils/student-schedule.ts'
@@ -282,4 +283,48 @@ test('when own calendars fail, selected courses are still shown and marked as in
 test('a session lost on the shared calendar ends the request', async () => {
   const lost = Object.assign(new Error('401'), { statusCode: 401 })
   await assert.rejects(read([M42_DAY], { shared: lost, me: [] }), lost)
+})
+
+// Imported copies of the exported file (#76)
+
+const exportedCopy = (date: string, time: readonly [string, string], link: string) =>
+  event('1290 M42', date, time, {
+    description: `会議リンク / Meeting link: ${link}\n${EXPORT_MARK}`,
+  })
+
+test('the link of an exported copy comes after every other one', async () => {
+  const shared = [event('1290 M42', '2026-11-20', DAY)]
+  const copy = exportedCopy('2026-11-20', DAY, OTHER_LINK)
+  // Another time, so that only the mark can decide and not the match of the start time.
+  const own = event('1290 M42', '2026-11-20', ['13:00', '16:40'], withLink(LINK))
+
+  for (const me of [
+    [copy, own],
+    [own, copy],
+  ]) {
+    assert.equal((await read([M42_DAY], { shared, me })).classes[0]?.meetingUrl, LINK)
+  }
+
+  const linked = [event('1290 M42', '2026-11-20', DAY, withLink(LINK))]
+  const fromShared = await read([M42_DAY], { shared: linked, me: [copy] })
+  assert.equal(fromShared.classes[0]?.meetingUrl, LINK, 'the school changed its link')
+
+  const only = await read([M42_DAY], { shared, me: [copy] })
+  assert.equal(only.classes[0]?.meetingUrl, OTHER_LINK, 'better than none')
+})
+
+test('a class that is not selected also prefers the link of the other event', async () => {
+  const copy = exportedCopy('2026-11-20', DAY, OTHER_LINK)
+  const teacher = [event('1290 M42', '2026-11-20', DAY, withLink(LINK))]
+
+  const schedule = await read([], { me: [copy], teacher })
+  assert.deepEqual(summarize(schedule), [['2026-11-20', '13:30', LINK]])
+})
+
+test('a class moved after the import is shown once, at its new time', async () => {
+  const schedule = await read([M42_DAY], {
+    shared: [event('1290 M42', '2026-11-24', ['15:10', '16:40'])],
+    me: [exportedCopy('2026-11-20', DAY, LINK)],
+  })
+  assert.deepEqual(summarize(schedule), [['2026-11-24', '15:10', undefined]])
 })

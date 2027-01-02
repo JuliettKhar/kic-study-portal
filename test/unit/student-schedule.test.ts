@@ -64,6 +64,7 @@ test('without a selection the shared KIC calendar gives its terms and presentati
     dayEvents: [{ date: '2026-11-18', title: '【春】中間審査発表会' }],
     terms: [{ term: '秋1期', from: '2026-10-12', to: '2026-12-05' }],
     incomplete: false,
+    hasSelectedCourses: false,
   })
 })
 

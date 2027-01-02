@@ -67,7 +67,19 @@ export interface ScheduleResponse {
   terms: ScheduleTerm[]
   /** Some of the student's calendars could not be read, so classes may be missing. */
   incomplete: boolean
+  /** Whether any selected course counts; without one there is nothing to download (#76). */
+  hasSelectedCourses: boolean
 }
+
+/** `data.code` of the answers of `GET /api/schedule/export` that hold no file. */
+export const ScheduleExportCode = {
+  NoCourses: 'schedule_export_no_courses',
+  /** No class of the selected courses until the end of the academic year. */
+  Empty: 'schedule_export_empty',
+} as const
+
+/** Response header of the file, `1` when meeting links may be missing. */
+export const EXPORT_INCOMPLETE_HEADER = 'x-schedule-incomplete'
 
 /** Longest range `GET /api/schedule` accepts: a month grid of six weeks. */
 export const MAX_SCHEDULE_DAYS = 42

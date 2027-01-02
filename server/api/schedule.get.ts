@@ -21,12 +21,7 @@ export default defineEventHandler(async (event): Promise<ScheduleResponse> => {
     })
   }
 
-  // Without the ID the shared calendar could not be told apart, and every course would show up.
-  const { classCalendarId } = useRuntimeConfig(event).public
-  if (!classCalendarId) {
-    throw createError({ statusCode: 500, statusMessage: 'Class calendar is not configured' })
-  }
-
+  const classCalendarId = getClassCalendarId(event)
   const selection = await readCourseSelection(event, user.id)
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
 
@@ -38,15 +33,6 @@ export default defineEventHandler(async (event): Promise<ScheduleResponse> => {
       toSelectedCourses(selection, getCourseCatalog()),
     )
   } catch (e) {
-    // Errors from `googleFetch` already carry a code for the client.
-    if (isError(e)) throw e
-
-    // The message is our own and holds no calendar data.
-    console.error('[schedule] Unexpected calendar response:', e instanceof Error ? e.message : '')
-    throw createError({
-      statusCode: 502,
-      statusMessage: 'Google is unavailable',
-      data: { code: GoogleErrorCode.Unavailable },
-    })
+    throw toScheduleError(e)
   }
 })

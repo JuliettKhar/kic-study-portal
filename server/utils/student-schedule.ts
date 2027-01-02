@@ -9,6 +9,7 @@ import { fetchAllPages, isSessionLost } from './google-pages.ts'
 import type { FetchGoogle } from './google-pages.ts'
 import {
   mapEvents,
+  mergeCandidates,
   mergeClasses,
   mergeDayEvents,
   readPage,
@@ -16,8 +17,8 @@ import {
   readTerms,
   toStudentCalendars,
 } from './schedule-mapper.ts'
-import type { DateRange, StudentCalendar } from './schedule-mapper.ts'
-import { applySelection } from './selected-classes.ts'
+import type { ClassCandidate, DateRange, StudentCalendar } from './schedule-mapper.ts'
+import { selectClasses } from './selected-classes.ts'
 import type { SelectedCourse } from './selected-classes.ts'
 
 const CALENDAR_API = 'https://www.googleapis.com/calendar/v3'
@@ -44,7 +45,7 @@ function fetchEvents(fetchGoogle: FetchGoogle, calendar: StudentCalendar, range:
       maxResults: 250,
       // Only what the mapper reads: no attendees, organisers or other personal data.
       fields:
-        'kind,nextPageToken,items(status,eventType,summary,description,location,start,end,htmlLink,hangoutLink,conferenceData/entryPoints(entryPointType,uri))',
+        'kind,nextPageToken,items(id,status,eventType,summary,description,location,start,end,htmlLink,hangoutLink,conferenceData/entryPoints(entryPointType,uri))',
     },
   )
 }
@@ -87,6 +88,13 @@ async function readSharedCalendar(fetchGoogle: FetchGoogle, id: string, range: D
   }
 }
 
+function throwIfSessionLost(results: PromiseSettledResult<unknown>[]): void {
+  const lost = results.find(
+    (result) => result.status === 'rejected' && isSessionLost(result.reason),
+  )
+  if (lost?.status === 'rejected') throw lost.reason
+}
+
 /**
  * Classes from the student's calendars, and those of the selected courses from the shared KIC
  * one. A calendar that fails is reported as `incomplete`; the call fails only when no calendar
@@ -104,10 +112,7 @@ export async function readStudentSchedule(
     Promise.allSettled([readSharedCalendar(fetchGoogle, sharedCalendarId, range)]),
   ])
 
-  const lost = [...own, sharedResult].find(
-    (result) => result.status === 'rejected' && isSessionLost(result.reason),
-  )
-  if (lost?.status === 'rejected') throw lost.reason
+  throwIfSessionLost([...own, sharedResult])
 
   const results = selected.length > 0 ? [...own, sharedResult] : own
   const failures = results.filter((result) => result.status === 'rejected')
@@ -117,15 +122,45 @@ export async function readStudentSchedule(
   const ownClasses = loaded.flatMap((result) => result.value.classes)
   const shared = sharedResult.status === 'fulfilled' ? sharedResult.value : undefined
 
+  const split = shared && selectClasses(ownClasses, shared.classes, selected)
+
   return {
-    classes: mergeClasses(
-      shared ? applySelection(ownClasses, shared.classes, selected) : ownClasses,
-    ),
+    classes: mergeClasses(split ? [...split.others, ...split.selected] : ownClasses),
     dayEvents: mergeDayEvents(
       loaded.flatMap((result) => result.value.dayEvents),
       shared?.dayEvents ?? [],
     ),
     terms: shared?.terms ?? [],
     incomplete: failures.length > 0,
+    hasSelectedCourses: selected.length > 0,
+  }
+}
+
+/**
+ * Only the classes of the selected courses from the shared KIC calendar, for the download (#76).
+ * Fails when that calendar cannot be read. The student's own calendars add only meeting links, so
+ * without them the classes are still complete, and `incomplete` says that links may be missing.
+ */
+export async function readSelectedClasses(
+  fetchGoogle: FetchGoogle,
+  range: DateRange,
+  sharedCalendarId: string,
+  courses: readonly SelectedCourse[],
+): Promise<{ classes: ClassCandidate[]; incomplete: boolean }> {
+  const [ownList, shared] = await Promise.allSettled([
+    readOwnCalendars(fetchGoogle, range, sharedCalendarId),
+    readSharedCalendar(fetchGoogle, sharedCalendarId, range),
+  ])
+  const own = ownList.status === 'fulfilled' ? ownList.value : [ownList]
+
+  throwIfSessionLost([...own, shared])
+  if (shared.status === 'rejected') throw shared.reason
+
+  const ownClasses = own.flatMap((result) =>
+    result.status === 'fulfilled' ? result.value.classes : [],
+  )
+  return {
+    classes: mergeCandidates(selectClasses(ownClasses, shared.value.classes, courses).selected),
+    incomplete: own.some((result) => result.status === 'rejected'),
   }
 }
