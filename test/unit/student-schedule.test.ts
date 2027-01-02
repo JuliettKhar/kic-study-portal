@@ -13,11 +13,14 @@ const classEvent = (fields: Record<string, unknown> = {}) => ({
   ...fields,
 })
 
-/** Stand-in for Google: events per calendar ID; an `Error` makes that calendar fail. */
-function fakeGoogle(calendars: unknown[], events: Record<string, unknown[] | Error>) {
+/** Stand-in for Google: events per calendar ID; an `Error` makes that calendar, or their list, fail. */
+function fakeGoogle(calendars: unknown[] | Error, events: Record<string, unknown[] | Error>) {
   const requested: string[] = []
   const fetchGoogle = async (url: string) => {
-    if (url.endsWith('/calendarList')) return { kind: 'calendar#calendarList', items: calendars }
+    if (url.endsWith('/calendarList')) {
+      if (calendars instanceof Error) throw calendars
+      return { kind: 'calendar#calendarList', items: calendars }
+    }
 
     const id = decodeURIComponent(/calendars\/([^/]+)\/events$/.exec(url)?.[1] ?? '')
     requested.push(id)
@@ -165,6 +168,20 @@ test('one failing calendar makes the schedule incomplete, all failing make it fa
 
   const fully = fakeGoogle(calendars, { me: down, teacher: down })
   await assert.rejects(readStudentSchedule(fully.fetchGoogle, range, SHARED), down)
+})
+
+test('a refused calendar list hides only the own calendars when courses are selected', async () => {
+  const { fetchGoogle } = fakeGoogle(new Error('rate limit'), { [SHARED]: [classEvent()] })
+  const schedule = await readStudentSchedule(fetchGoogle, range, SHARED, [
+    { syllabusNumber: '1290', code: 'M42', track: 'day', hasTimetable: true },
+  ])
+
+  assert.deepEqual(
+    schedule.classes.map(({ date }) => date),
+    ['2026-11-18'],
+  )
+  assert.equal(schedule.incomplete, true)
+  await assert.rejects(readStudentSchedule(fetchGoogle, range, SHARED), /rate limit/)
 })
 
 test('a lost Google session fails even when another calendar was read', async () => {

@@ -95,6 +95,18 @@ function throwIfSessionLost(results: PromiseSettledResult<unknown>[]): void {
   if (lost?.status === 'rejected') throw lost.reason
 }
 
+/** Both sources, each with its own failures: a refused calendar list does not hide the shared one. */
+async function readCalendars(fetchGoogle: FetchGoogle, range: DateRange, sharedCalendarId: string) {
+  const [ownList, shared] = await Promise.allSettled([
+    readOwnCalendars(fetchGoogle, range, sharedCalendarId),
+    readSharedCalendar(fetchGoogle, sharedCalendarId, range),
+  ])
+  const own = ownList.status === 'fulfilled' ? ownList.value : [ownList]
+
+  throwIfSessionLost([...own, shared])
+  return { own, shared }
+}
+
 /**
  * Classes from the student's calendars, and those of the selected courses from the shared KIC
  * one. A calendar that fails is reported as `incomplete`; the call fails only when no calendar
@@ -107,12 +119,7 @@ export async function readStudentSchedule(
   sharedCalendarId: string,
   selected: readonly SelectedCourse[] = [],
 ): Promise<ScheduleResponse> {
-  const [own, [sharedResult]] = await Promise.all([
-    readOwnCalendars(fetchGoogle, range, sharedCalendarId),
-    Promise.allSettled([readSharedCalendar(fetchGoogle, sharedCalendarId, range)]),
-  ])
-
-  throwIfSessionLost([...own, sharedResult])
+  const { own, shared: sharedResult } = await readCalendars(fetchGoogle, range, sharedCalendarId)
 
   const results = selected.length > 0 ? [...own, sharedResult] : own
   const failures = results.filter((result) => result.status === 'rejected')
@@ -147,13 +154,7 @@ export async function readSelectedClasses(
   sharedCalendarId: string,
   courses: readonly SelectedCourse[],
 ): Promise<{ classes: ClassCandidate[]; incomplete: boolean }> {
-  const [ownList, shared] = await Promise.allSettled([
-    readOwnCalendars(fetchGoogle, range, sharedCalendarId),
-    readSharedCalendar(fetchGoogle, sharedCalendarId, range),
-  ])
-  const own = ownList.status === 'fulfilled' ? ownList.value : [ownList]
-
-  throwIfSessionLost([...own, shared])
+  const { own, shared } = await readCalendars(fetchGoogle, range, sharedCalendarId)
   if (shared.status === 'rejected') throw shared.reason
 
   const ownClasses = own.flatMap((result) =>
