@@ -9,7 +9,7 @@ Keep only context that is still true. Remove outdated notes instead of collectin
 - The Nuxt portal has Google Workspace sign-in, a protected dashboard and a class schedule page. The schedule reads classes from the student's own Google calendars; its deadline and exam panels are not connected yet. The dashboard uses sample data and placeholder cards. The schedule page is designed for desktop only so far.
 - The Google API client supports scope checks and token refresh. Classroom data is planned for student-facing features.
 - Moodle integration and PostgreSQL persistence are planned. Moodle Web Services access remains unconfirmed: do not assume API access exists.
-- The course catalog API serves a JSON file from the repository; no page uses it yet. Grading, exam sessions and guest teachers are in the model but not filled in. Days and periods come from the class calendar of academic year 2025; 2026 is not checked. G72 and G91 have none, because they are not in the 2025 calendar.
+- The course catalog API serves a JSON file from the repository; no page uses it yet. Grading, exam sessions and guest teachers are in the model but not filled in. Days and periods were checked against the class calendar of academic year 2026. G91 and S51 have none, because they are not in it. Moodle links are still those of 2025, and teachers were not compared with the calendar.
 - Unit tests in `test/unit/` cover the schedule mapping and the course catalog and run in Node's built-in test runner; there are no component or browser tests. Test files are not type-checked, because `@types/node` is not installed. [CI](.github/workflows/ci.yml) runs lint, formatting, type checking, unit tests, and the production build.
 
 ## Constraints and Open Questions
