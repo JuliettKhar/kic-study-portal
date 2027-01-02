@@ -255,13 +255,6 @@ useHead({ title: () => `${t('courses.title')} | ${t('common.brandTitle')}` })
   }
 }
 
-// On a low screen (a phone on its side, or enlarged text) a stuck bar would cover the lists.
-@media (max-height: 30rem) {
-  .my-courses .my-courses__save {
-    position: static;
-  }
-}
-
 // Keeps the focused control clear of the save bar as well as of the layout's own bars.
 :global(html:has(.app-layout .my-courses)) {
   scroll-padding-top: 11rem;
@@ -271,6 +264,21 @@ useHead({ title: () => `${t('courses.title')} | ${t('common.brandTitle')}` })
   :global(html:has(.app-layout .my-courses)) {
     scroll-padding-top: 4rem;
     scroll-padding-bottom: calc(12rem + env(safe-area-inset-bottom));
+  }
+}
+
+// On a low screen (a phone on its side) or with enlarged text a stuck bar would cover the lists.
+// `rem` here is the browser's text size: the widths match a phone from about 135% and a tablet
+// from about 120%, never at 100%.
+@media (max-height: 30rem), (max-width: 18rem), (min-width: bp.$mobile) and (max-width: 40rem) {
+  .my-courses .my-courses__save {
+    position: static;
+  }
+
+  // Only the layout's own bars are left to keep clear of.
+  :global(html:has(.app-layout .my-courses)) {
+    scroll-padding-top: 5rem;
+    scroll-padding-bottom: calc(4rem + env(safe-area-inset-bottom));
   }
 }
 </style>
