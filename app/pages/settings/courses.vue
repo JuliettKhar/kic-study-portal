@@ -268,8 +268,8 @@ useHead({ title: () => `${t('courses.title')} | ${t('common.brandTitle')}` })
 }
 
 // On a low screen (a phone on its side) or with enlarged text a stuck bar would cover the lists.
-// `rem` here is the browser's text size: the widths match a phone from about 135% and a tablet
-// from about 120%, never at 100%.
+// `rem` here is the browser's text size: the widths match a 390px phone from about 136% and a 768px
+// tablet from 120%, never at 100%.
 @media (max-height: 30rem), (max-width: 18rem), (min-width: bp.$mobile) and (max-width: 40rem) {
   .my-courses .my-courses__save {
     position: static;
