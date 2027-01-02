@@ -201,7 +201,7 @@ V2 focuses on refined data display and status tracking.
   - _Small:_ Dense lists (schedule panels) use 2px × 6px padding, 2px radius and a 12px line height at every width.
 - **Glass Cards:** Used for "Resource" tiles. Background is `rgba(255, 255, 255, 0.7)` with `backdrop-filter: blur(10px)`.
 - **Glass Panels:** Used on the Class Schedule page (`UiCard` variant `glass`). White at 70% with a 5px backdrop blur, 1px `outline-subtle` border, 16px radius, the chip shadow and no divider under the title.
-- **Calendar Marks:** Class `primary`, assignment `tertiary-container`, exam `--color-error-text` (#ba1a1a). The calendar dots and the legend use the same colours.
+- **Calendar Marks:** Class `primary`, assignment `warning`, exam `--color-error-text` (#ba1a1a). On the selected day the class dot is white, and the other two get a white ring. The calendar dots and the legend use the same colours.
 - **Buttons:**
   - _Primary:_ Solid #004ac6 (`primary`) with white text.
   - _Secondary:_ Transparent with 1px #cbd5e1 border.

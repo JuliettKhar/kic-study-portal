@@ -1,5 +1,7 @@
 <template>
   <SchedulePanel
+    ref="panel"
+    tabindex="-1"
     :title="$t('schedule.deadlines.title')"
     icon="lucide:clipboard-clock"
     icon-tone="tertiary"
@@ -81,7 +83,7 @@
       >
         {{ $t('schedule.notice.grantAccess') }}
       </a>
-      <UiButton v-else variant="outline" @click="emit('retry')">
+      <UiButton v-else variant="outline" @click="retry">
         {{ $t('schedule.deadlines.retry') }}
       </UiButton>
     </template>
@@ -107,6 +109,7 @@
 </template>
 
 <script setup lang="ts">
+import type { ComponentPublicInstance } from 'vue'
 import type { Deadline } from '#shared/utils/deadlines'
 
 const props = defineProps<{
@@ -128,6 +131,14 @@ const INITIAL_COUNT = 5
 const { t, localeProperties } = useI18n()
 const { moodleUrl } = useRuntimeConfig().public
 const listId = useId()
+
+const panel = useTemplateRef<ComponentPublicInstance>('panel')
+
+/** Loading removes the button, so the focus moves to the panel instead of being lost. */
+function retry() {
+  panel.value?.$el.focus()
+  emit('retry')
+}
 
 const isExpanded = ref(false)
 const initial = computed(() => {

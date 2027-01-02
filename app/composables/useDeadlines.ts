@@ -59,6 +59,8 @@ export function useDeadlines() {
 
   return {
     deadlines: computed(() => updateDeadlines(response.value?.deadlines ?? [], now.value)),
+    /** Current JST day, by the same clock as the overdue marks. */
+    today: computed(() => toJst(new Date(now.value)).date),
     incomplete: computed(() => response.value?.incomplete ?? false),
     status: computed((): ScheduleStatus => {
       // A failed refresh keeps the deadlines that are already on the page.

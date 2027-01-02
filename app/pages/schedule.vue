@@ -108,11 +108,14 @@ const chosen = useSchedule(() => toMonth(selected.value), cache)
 // A source of its own: a failing calendar does not hide the deadlines, and the other way round.
 const {
   deadlines,
+  today: liveToday,
   status: deadlinesStatus,
   errorCode: deadlinesErrorCode,
   incomplete: deadlinesIncomplete,
   retry: retryDeadlines,
 } = useDeadlines()
+// Midnight in an open tab moves the whole page, so the panel and the calendar name the same day.
+watch(liveToday, (date) => (today.value = date))
 
 const days = computed(() =>
   summarizeDays({

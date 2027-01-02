@@ -44,11 +44,8 @@ defineProps<{
     background: var(--color-on-primary);
   }
 
-  &--inverted &__dot--deadline {
-    background: var(--color-tertiary-fixed);
-  }
-
-  // A ring tells the exam from the similar light assignment dot on the blue background.
+  // The colours of the legend; a ring separates them from the blue background.
+  &--inverted &__dot--deadline,
   &--inverted &__dot--exam {
     box-shadow: 0 0 0 1px var(--color-on-primary);
   }

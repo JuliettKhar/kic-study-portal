@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { summarizeDays } from '../../app/utils/schedule.ts'
 import { mapDeadlines, toClassroomUrl } from '../../server/utils/deadline-mapper.ts'
 import { readStudentDeadlines } from '../../server/utils/student-deadlines.ts'
 import { updateDeadlines } from '../../shared/utils/deadlines.ts'
@@ -62,9 +63,21 @@ test('a deadline in UTC is shown in JST, 0:00 as 24:00 of the day before', () =>
   }
 })
 
+test('a deadline at 0:00 on the first marks the last day of the month before', () => {
+  const { deadlines } = mapOne(due('2027-01-31T15:00:00Z'))
+  const days = summarizeDays({ classes: [], dayEvents: [], exams: [], deadlines })
+  assert.deepEqual([...days.keys()], ['2027-01-31'])
+  assert.equal(days.get('2027-01-31')?.deadlines, 1)
+})
+
 test('without a time the deadline is 23:59 UTC, as documented by Google', () => {
-  const [item] = mapOne({ dueDate: { year: 2027, month: 1, day: 12 } }).deadlines
-  assert.deepEqual([item?.date, item?.time], ['2027-01-13', '08:59'])
+  const dueDate = { year: 2027, month: 1, day: 12 }
+  for (const fields of [{ dueDate }, { dueDate, dueTime: null }]) {
+    const [item] = mapOne(fields).deadlines
+    assert.deepEqual([item?.date, item?.time], ['2027-01-13', '08:59'])
+  }
+  // An empty time is 0:00 UTC: Google leaves zeros out.
+  assert.equal(mapOne({ dueDate, dueTime: {} }).deadlines[0]?.time, '09:00')
 })
 
 test('work without a due date is left out, a malformed one makes the list incomplete', () => {
@@ -187,6 +200,10 @@ test('it fails when every course fails or the session is lost, not without cours
 
   const lost = { ...WORK_A, 'b/courseWork': failure(401) }
   await assert.rejects(readStudentDeadlines(fakeGoogle(COURSES, lost), NOW), { statusCode: 401 })
+
+  const noScope = Object.assign(failure(403), { data: { code: 'google_scope_missing' } })
+  const refused = { 'a/courseWork': noScope, 'b/courseWork': noScope }
+  await assert.rejects(readStudentDeadlines(fakeGoogle(COURSES, refused), NOW), noScope)
 
   const malformed = { 'a/courseWork': { courseWork: 'x' }, 'b/courseWork': 'x' }
   await assert.rejects(readStudentDeadlines(fakeGoogle(COURSES, malformed), NOW))

@@ -56,14 +56,15 @@ function readNumber(value: unknown, key: string, min: number, max: number): numb
 /** The instant an assignment is due, `null` without a due date; throws when it is malformed. */
 export function readDueAt(work: unknown): Date | null {
   // Both are in UTC. Without a time Classroom takes 23:59 (its API reference, `CourseWork.dueTime`).
-  const { dueDate, dueTime = { hours: 23, minutes: 59 } } = asRecord(work)
+  const { dueDate, dueTime } = asRecord(work)
   if (dueDate === undefined || dueDate === null) return null
 
   const year = readNumber(dueDate, 'year', 2000, 9999)
   const month = readNumber(dueDate, 'month', 1, 12)
   const day = readNumber(dueDate, 'day', 1, 31)
-  const hours = readNumber(dueTime, 'hours', 0, 23)
-  const minutes = readNumber(dueTime, 'minutes', 0, 59)
+  const time = dueTime ?? { hours: 23, minutes: 59 }
+  const hours = readNumber(time, 'hours', 0, 23)
+  const minutes = readNumber(time, 'minutes', 0, 59)
 
   const date = new Date(Date.UTC(year, month - 1, day, hours, minutes))
   // February 30 would roll over to March.
