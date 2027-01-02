@@ -66,7 +66,16 @@
           </h3>
           <p class="schedule-deadlines__course">{{ item.course }}</p>
           <p class="schedule-deadlines__meta">
-            <span class="schedule-deadlines__due">{{ formatDue(item) }}</span>
+            <!-- The date stands once: on desktop in the badge on the left, so only the time is here. -->
+            <span class="schedule-deadlines__due">
+              <span class="schedule-deadlines__due-day">{{ formatWeekday(item.date) }}</span>
+              <span
+                v-if="item.date !== today || item.isOverdue"
+                class="schedule-deadlines__due-date"
+                >{{ formatDate(item.date) }}</span
+              >
+              {{ item.time }}
+            </span>
             <!-- "Overdue" says more, and with both the due time does not fit on the line. -->
             <UiBadge
               v-if="item.date === today && !item.isOverdue"
@@ -210,9 +219,10 @@ const errorText = computed(() => {
 const language = computed(() => localeProperties.value.language ?? 'ja-JP')
 const formatDay = (date: string) =>
   formatJstDate(date, language.value, { month: 'short', day: 'numeric' })
-/** The time comes from the server as `HH:mm`, so `24:00` and the 24-hour format stay as they are. */
-const formatDue = ({ date, time }: Deadline) =>
-  `${formatJstDate(date, language.value, { month: 'short', day: 'numeric', weekday: 'short' })} ${time}`
+const formatDate = (date: string) =>
+  formatJstDate(date, language.value, { month: 'short', day: 'numeric', weekday: 'short' })
+/** Says which day a time like `24:00` ends. */
+const formatWeekday = (date: string) => formatJstDate(date, language.value, { weekday: 'short' })
 </script>
 
 <style scoped lang="scss">
@@ -319,6 +329,7 @@ const formatDue = ({ date, time }: Deadline) =>
   // Parts of the tablet and mobile mockups.
   &__panel-alert,
   &__count,
+  &__due-date,
   &__meta &__today,
   &__text &__submit {
     display: none;
@@ -365,8 +376,13 @@ const formatDue = ({ date, time }: Deadline) =>
     gap: 0.75rem;
 
     &__panel-icon,
+    &__due-day,
     &__item &__date {
       display: none;
+    }
+
+    &__due-date {
+      display: inline;
     }
 
     &__panel-alert {
