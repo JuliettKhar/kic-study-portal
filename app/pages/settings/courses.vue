@@ -61,7 +61,6 @@ definePageMeta({
 })
 
 const { t, locale } = useI18n()
-useAccountCheck()
 
 const { courses, status, refresh } = useCourses()
 const {
@@ -76,7 +75,9 @@ const {
   setTrack,
   reset,
   save,
+  giveUp,
 } = useCourseSelection()
+useAccountCheck(giveUp)
 
 const check = computed(() => checkOverlaps(draft.value, courses.value))
 

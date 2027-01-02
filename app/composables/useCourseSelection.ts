@@ -120,6 +120,11 @@ export function useCourseSelection() {
     () => request.value === 'saving' || (isChanged.value && request.value !== 'otherAccount'),
   )
 
+  /** Another student has signed in: the draft is not theirs, and it can no longer be saved. */
+  function giveUp() {
+    request.value = 'otherAccount'
+  }
+
   const isAskingToLeave = ref(false)
   /** Only between the redirect below and the guard call that it causes. */
   let isRedirected = false
@@ -195,5 +200,6 @@ export function useCourseSelection() {
     setTrack,
     reset,
     save,
+    giveUp,
   }
 }
