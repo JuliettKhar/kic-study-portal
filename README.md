@@ -118,7 +118,8 @@ Troubleshooting: a redirect to `/login?error=domain` means the account is outsid
 domain — the dev server log prints the rejected and the expected one. An empty
 `NUXT_AUTH_ALLOWED_DOMAIN=` causes it too, as it overrides the default instead of falling back.
 
-The class schedule is read from your own Google calendars, so copy a class or two there to see data.
+The class schedule shows the courses you select in My courses (`/settings/courses`) and the classes in your own Google
+calendars, so select a course or copy a class there to see data.
 `NUXT_PUBLIC_CLASS_CALENDAR_ID` overrides the ID of the shared KIC calendar; the default works for everyone.
 
 Flow and scopes: `docs/architecture/adr/ADR-0003-authentication.md`. Schedule source:
