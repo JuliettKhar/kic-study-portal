@@ -199,6 +199,7 @@ V2 focuses on refined data display and status tracking.
   - **Cancelled/Deadline:** Error red background (10%), red text.
   - _Styling:_ All badges use `badge-label` typography (11px, line-height 1.6). Padding: 4px × 8px on desktop, 2px × 8px on tablet, 2px × 6px on mobile (10/15 type).
   - _Small:_ Dense lists (schedule panels) use 2px × 6px padding, 2px radius and a 12px line height at every width.
+  - _Class panel on desktop (1024px and wider):_ The term, Online and Classroom badges have no border. The term and Online are `primary` on `primary-container` at 16%.
 - **Glass Cards:** Used for "Resource" tiles. Background is `rgba(255, 255, 255, 0.7)` with `backdrop-filter: blur(10px)`.
 - **Glass Panels:** Used on the Class Schedule page (`UiCard` variant `glass`). White at 70% with a 5px backdrop blur, 1px `outline-subtle` border, 16px radius, the chip shadow and no divider under the title. On desktop (1024px and wider) the title has a 28px line height.
 - **Calendar Marks:** Class `primary`, assignment `warning`, exam `--color-error-text` (#ba1a1a). On the selected day the class dot is white, and the other two get a white ring. The calendar dots and the legend use the same colours.

@@ -9,7 +9,7 @@
     :error-text="errorText"
   >
     <template v-if="term || isToday" #actions>
-      <UiBadge v-if="term" variant="info" shape="tag">
+      <UiBadge v-if="term" class="day-classes-panel__term" variant="info" shape="tag">
         <span class="day-classes-panel__sr-only">{{ $t('schedule.term') }}</span>
         {{ formatTerm(term) }}
       </UiBadge>
@@ -62,6 +62,13 @@ const title = computed(() =>
   .day-classes-panel :deep(.ui-card__icon),
   .day-classes-panel .day-classes-panel__today {
     display: none;
+  }
+
+  // Flat, like the badges of the class cards below it.
+  .day-classes-panel .day-classes-panel__term {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--color-primary-container) 16%, transparent);
+    color: var(--color-primary);
   }
 }
 
