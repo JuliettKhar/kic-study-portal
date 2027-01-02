@@ -1,6 +1,6 @@
 /**
- * Reads the student's schedule from their own Google calendars and, for the terms and the courses
- * they selected, from the shared KIC calendar (ADR-0005).
+ * Reads the student's schedule from their own Google calendars and, for the terms, the
+ * presentations and the courses they selected, from the shared KIC calendar (ADR-0005).
  * The Google call is a parameter, so the unit tests run this file without Nitro or a network.
  */
 import type { ScheduleResponse } from '../../shared/utils/schedule.ts'
@@ -8,7 +8,9 @@ import { addDays } from '../../shared/utils/schedule.ts'
 import {
   mapEvents,
   mergeClasses,
+  mergeDayEvents,
   readPage,
+  readPresentations,
   readTerms,
   toStudentCalendars,
 } from './schedule-mapper.ts'
@@ -102,14 +104,18 @@ async function readSharedCalendar(fetchGoogle: FetchGoogle, id: string, range: D
   // Not the student's: no links to edit its events.
   const calendar = { id, isPrimary: false, isEditable: false }
   const events = await fetchEvents(fetchGoogle, calendar, range)
-  return { classes: mapEvents(events, calendar, range).classes, terms: readTerms(events) }
+  return {
+    classes: mapEvents(events, calendar, range).classes,
+    dayEvents: readPresentations(events, range),
+    terms: readTerms(events),
+  }
 }
 
 /**
  * Classes from the student's calendars, and those of the selected courses from the shared KIC
  * one. A calendar that fails is reported as `incomplete`; the call fails only when no calendar
  * with classes of the student could be read. Without a selection the shared calendar is not one
- * of them: it gives only the terms, so neither its failure nor its success counts.
+ * of them: it gives only terms and presentations, so neither its failure nor its success counts.
  */
 export async function readStudentSchedule(
   fetchGoogle: FetchGoogle,
@@ -139,7 +145,10 @@ export async function readStudentSchedule(
     classes: mergeClasses(
       shared ? applySelection(ownClasses, shared.classes, selected) : ownClasses,
     ),
-    dayEvents: loaded.flatMap((result) => result.value.dayEvents),
+    dayEvents: mergeDayEvents([
+      ...loaded.flatMap((result) => result.value.dayEvents),
+      ...(shared?.dayEvents ?? []),
+    ]),
     terms: shared?.terms ?? [],
     incomplete: failures.length > 0,
   }

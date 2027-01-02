@@ -41,11 +41,13 @@ const OWN = [
   { id: SHARED.toUpperCase(), accessRole: 'reader' },
 ]
 
-test('without a selection the shared KIC calendar gives its terms and nothing else', async () => {
+test('without a selection the shared KIC calendar gives its terms and presentations, nothing else', async () => {
   const shared = [
     classEvent(),
     classEvent({ summary: 'ICT概論_研究科長オリエン' }),
     classEvent({ summary: '秋2期' }),
+    classEvent({ summary: '配属説明会' }),
+    classEvent({ summary: '【春】中間審査発表会' }),
     term('夏季休暇', '2026-11-02', '2026-11-10'),
     term('秋1期 履修登録', '2026-11-02', '2026-11-03'),
     AUTUMN_1,
@@ -59,10 +61,32 @@ test('without a selection the shared KIC calendar gives its terms and nothing el
   assert.deepEqual(requested.sort(), [SHARED, 'me'].sort(), 'not read as a calendar of the student')
   assert.deepEqual(schedule, {
     classes: [],
-    dayEvents: [],
+    dayEvents: [{ date: '2026-11-18', title: '【春】中間審査発表会' }],
     terms: [{ term: '秋1期', from: '2026-10-12', to: '2026-12-05' }],
     incomplete: false,
   })
+})
+
+test('a presentation appears once per day, also when the student copied it', async () => {
+  const title = '特定課題研究A 成果発表会'
+  const event = classEvent({ summary: title })
+  const { fetchGoogle } = fakeGoogle(OWN, {
+    me: [event],
+    [SHARED]: [
+      event,
+      event,
+      term(title, '2026-11-20', '2026-11-22'),
+      classEvent({ summary: title, status: 'cancelled', start: { date: '2026-11-25' } }),
+      classEvent({ summary: '1290 M42: 成果発表会 / 二見' }),
+    ],
+  })
+  const { classes, dayEvents } = await readStudentSchedule(fetchGoogle, range, SHARED)
+
+  assert.deepEqual(
+    dayEvents,
+    ['2026-11-18', '2026-11-20', '2026-11-21'].map((date) => ({ date, title })),
+  )
+  assert.deepEqual(classes, [], 'a class of a course that is not selected stays hidden')
 })
 
 test('without a selection a failing shared calendar only hides the term', async () => {

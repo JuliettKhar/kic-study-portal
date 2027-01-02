@@ -21,6 +21,7 @@ Options considered:
 
 - **Courses selected in My courses come from the shared KIC calendar.**
 - **Terms (春1期 … 秋3期) come from the shared KIC calendar too**, for every student.
+- **So do research presentations (発表会)**, for every student.
 - **All other classes come from the student's own Google calendars:** classes copied from the KIC calendar, and teachers' calendars the student subscribes to.
 
 ### Selected courses
@@ -32,15 +33,16 @@ Options considered:
 - **When the shared calendar fails, nothing is concluded from it.** Selected courses are shown from the student's own calendars, and the answer is `incomplete`. This also applies to the exception above.
 - **A selected course that is no longer in the catalog counts as not selected.** So does one saved without a track that has both tracks now, until the student chooses one.
 
-### Terms
+### Terms and presentations
 
 - **A term is an all-day event whose title is exactly a term of the course catalog**, e.g. `秋2期`. Google's end date is the day after the last one, so it does not belong to the term. Days between two terms have none.
-- **Without selected courses, the terms are all that leaves the shared calendar.** Its classes and other events, e.g. holidays, are dropped on the server.
-- **Without selected courses, the shared calendar does not decide whether the answer is complete.** If it fails, only the term is missing and nothing is reported. If none of the student's own calendars can be read, the request fails even when the shared one was read.
+- **Research presentations (発表会) are shown to every student** as events of the day, with or without selected courses. They are recognised by this word in the title, e.g. `特定課題研究A 成果発表会` or `【春】中間審査発表会`. Not every title names a course, so they cannot be tied to the selection; the title says whom they are for.
+- **Without selected courses, terms and presentations are all that leaves the shared calendar.** Its classes and other events, e.g. holidays and guidance, are dropped on the server.
+- **Without selected courses, the shared calendar does not decide whether the answer is complete.** If it fails, only the term and the presentations are missing and nothing is reported. If none of the student's own calendars can be read, the request fails even when the shared one was read.
 
 ### General rules
 
-- **The shared KIC calendar is never shown unfiltered.** Without a selection only its terms are used, and it is skipped among the student's calendars even when they subscribe to it. It is recognised by `runtimeConfig.public.classCalendarId`; with an empty ID the endpoint fails instead of showing every course.
+- **The shared KIC calendar is never shown unfiltered.** Without a selection only its terms and presentations are used, and it is skipped among the student's calendars even when they subscribe to it. It is recognised by `runtimeConfig.public.classCalendarId`; with an empty ID the endpoint fails instead of showing every course.
 - **A class is an event whose title has the KIC format** (`1290 M42: course / teacher`). The syllabus number may be missing, as in `M42: course`, but only in a calendar the student can edit. Other events are returned only from the primary calendar, so a teacher's private events do not show up.
 - **The same class in two calendars is returned once**, matched by course code and start time. Two different syllabus numbers are two classes. The copy with a meeting link wins.
 - **A failing calendar does not fail the response.** It is marked `incomplete`, and the page says that classes may be missing.

@@ -339,6 +339,28 @@ export function readTerms(events: unknown[]): ScheduleTerm[] {
   })
 }
 
+/**
+ * Research presentations of the school, e.g. `特定課題研究A 成果発表会`: the only events of the
+ * shared calendar, besides classes and terms, that students get. The title says whom they are for.
+ */
+export function readPresentations(events: unknown[], range: DateRange): ScheduleDayEvent[] {
+  return events
+    .filter((event) => {
+      const title = readString(event, 'summary')?.normalize('NFKC') ?? ''
+      return (
+        title.includes('発表会') &&
+        !parseClassTitle(title) &&
+        readString(event, 'status') !== 'cancelled'
+      )
+    })
+    .flatMap((event) => toDayEvents(event, range))
+}
+
+/** One entry per day and title, e.g. when a student copied an event of the shared calendar. */
+export function mergeDayEvents(dayEvents: ScheduleDayEvent[]): ScheduleDayEvent[] {
+  return [...new Map(dayEvents.map((item) => [`${item.date} ${item.title}`, item])).values()]
+}
+
 /** How useful a duplicate is: a meeting link first, then an event the student can edit. */
 function getWeight(item: ScheduleClass): number {
   return (item.meetingUrl ? 2 : 0) + (item.eventUrl ? 1 : 0)
