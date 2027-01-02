@@ -116,18 +116,55 @@ export function useCourseSelection() {
     await running
   }
 
+  /** Another account has signed in: the changes can no longer be saved, so nothing is asked. */
+  const hasUnsavedChanges = computed(
+    () => request.value === 'saving' || (isChanged.value && request.value !== 'otherAccount'),
+  )
+
+  const isAskingToLeave = ref(false)
+  let resolveLeave: ((leave: boolean) => void) | undefined
+
+  /** Answer to the question whether to leave without saving. */
+  function answerLeave(leave: boolean) {
+    isAskingToLeave.value = false
+    resolveLeave?.(leave)
+    resolveLeave = undefined
+  }
+
+  function askToLeave(): Promise<boolean> {
+    // The browser's Back button still works above the question; only the last attempt counts.
+    answerLeave(false)
+    isAskingToLeave.value = true
+    return new Promise((resolve) => (resolveLeave = resolve))
+  }
+
   // The schedule must not load before the new selection is stored. After a failed save the student
   // stays here, because leaving would lose both the message and the draft. Sign-in is let through: a lost
   // session redirects there from inside the request, which would otherwise wait for itself.
   onBeforeRouteLeave(async (to) => {
-    if (request.value !== 'saving' || to.path === '/login') return
-    return running
+    if (to.path === '/login') return answerLeave(false)
+    if (request.value === 'saving' && !(await running)) return false
+    // Also after a save: the draft can have changed while it was on its way.
+    if (hasUnsavedChanges.value) return askToLeave()
   })
+
+  // Closing and reloading the tab: the browser asks in its own words.
+  function onBeforeUnload(event: BeforeUnloadEvent) {
+    event.preventDefault()
+  }
+  // Only while needed: the listener can keep the browser from restoring the page quickly.
+  watch(hasUnsavedChanges, (isUnsaved) => {
+    if (isUnsaved) window.addEventListener('beforeunload', onBeforeUnload)
+    else window.removeEventListener('beforeunload', onBeforeUnload)
+  })
+  onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload))
 
   return {
     draft: readonly(draft),
     loadStatus: readonly(loadStatus),
     status,
+    isAskingToLeave: readonly(isAskingToLeave),
+    answerLeave,
     load,
     add,
     remove,

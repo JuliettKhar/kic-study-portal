@@ -54,6 +54,12 @@
         "otherAccount": "Another account has signed in, so nothing was saved. Reload the page."
       }
     },
+    "leave": {
+      "title": "Leave without saving?",
+      "text": "You have unsaved changes. If you leave now, they will be lost.",
+      "leave": "Leave without saving",
+      "stay": "Stay on this page"
+    },
     "selected": {
       "title": "Selected courses",
       "description": "If a course has both day and night classes, you can switch between them.",

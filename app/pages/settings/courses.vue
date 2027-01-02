@@ -50,6 +50,8 @@
         @retry="refresh()"
       />
     </div>
+
+    <CoursesLeaveDialog :open="isAskingToLeave" @answer="answerLeave" />
   </div>
 </template>
 
@@ -65,6 +67,8 @@ const {
   draft,
   loadStatus,
   status: saveStatus,
+  isAskingToLeave,
+  answerLeave,
   load,
   add,
   remove,
