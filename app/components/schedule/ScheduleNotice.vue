@@ -7,13 +7,13 @@
     {{ $t('schedule.notice.incomplete') }}
   </p>
   <div v-else>
-    <p class="schedule-notice__text">{{ $t('schedule.notice.noClasses') }}</p>
     <p class="schedule-notice__text">
-      {{ $t('schedule.notice.chooseCourses') }}
+      {{ $t('schedule.notice.noClasses') }}
       <NuxtLink class="schedule-notice__link" to="/settings/courses">
         {{ $t('common.myCourses') }}
       </NuxtLink>
     </p>
+    <p class="schedule-notice__text">{{ $t('schedule.notice.copyClasses') }}</p>
   </div>
 </template>
 

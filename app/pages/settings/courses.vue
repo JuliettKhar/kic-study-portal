@@ -27,14 +27,18 @@
         class="my-courses__panel my-courses__selected"
         :courses="courses"
         :selection="draft"
+        :status="loadStatus"
+        :catalog-status="status"
         @remove="remove"
         @set-track="setTrack"
+        @retry="load"
       />
       <CoursesCatalogPanel
         class="my-courses__panel my-courses__catalog"
         :courses="courses"
         :selection="draft"
         :status="status"
+        :can-add="loadStatus === 'ready'"
         @add="add"
         @retry="refresh()"
       />
@@ -50,7 +54,17 @@ definePageMeta({
 const { t, locale } = useI18n()
 
 const { courses, status, refresh } = useCourses()
-const { draft, status: saveStatus, add, remove, setTrack, reset, save } = useCourseSelection()
+const {
+  draft,
+  loadStatus,
+  status: saveStatus,
+  load,
+  add,
+  remove,
+  setTrack,
+  reset,
+  save,
+} = useCourseSelection()
 
 /** Year the catalog was last checked for. */
 const academicYear = computed(() =>

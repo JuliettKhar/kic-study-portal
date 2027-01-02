@@ -35,24 +35,31 @@
     "addCourse": "Add {name}",
     "added": "Added",
     "addedCourse": "Added: {name}",
+    "remove": "Remove",
     "removeCourse": "Remove {name}",
     "save": {
       "label": "Save changes",
       "submit": "Save changes",
       "reset": "Reset",
-      "temporaryNote": "Your selection is kept until you leave this page.",
+      "note": "Once saved, Class Schedule shows your changes right away.",
       "status": {
+        "loading": "Loading your courses...",
+        "unavailable": "Your courses could not be loaded, so nothing can be changed or saved.",
         "unchanged": "No changes",
         "changed": "Unsaved changes",
         "saving": "Saving...",
         "saved": "Saved",
-        "error": "Could not save the changes. Please try again."
+        "error": "Could not save the changes. Please try again.",
+        "rejected": "One of these courses can no longer be saved. Reload the page and choose again."
       }
     },
     "selected": {
       "title": "Selected courses",
       "description": "If a course has both day and night classes, you can switch between them.",
-      "empty": "No courses yet. Add them from the course catalog."
+      "empty": "No courses yet. Add them from the course catalog.",
+      "loading": "Loading your courses...",
+      "error": "Could not load your courses.",
+      "missing": "No longer in the course catalog, so it does not affect your schedule."
     },
     "catalog": {
       "title": "Add from the course catalog",
@@ -76,8 +83,9 @@
     },
     "calendarInfo": {
       "title": "How this affects your schedule",
-      "current": "For now, Class Schedule shows the classes and events from your own Google calendars.",
-      "planned": "Showing the selected courses there is still in progress. Their time and room will then come from the school calendar, and the meeting link from your own.",
+      "selected": "Selected courses: date, time and room come from the school calendar. Your own calendars add only the meeting link.",
+      "others": "All other classes and events come from your own Google calendars, as before.",
+      "stored": "Your selection is kept in this browser until March 31. Choose your courses again for the new academic year.",
       "untouched": "These settings never change or delete anything in Google Calendar."
     }
   }

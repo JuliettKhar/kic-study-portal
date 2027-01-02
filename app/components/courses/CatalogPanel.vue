@@ -105,7 +105,7 @@
                   name: item.course.name,
                 })
               "
-              :aria-disabled="item.isAdded || item.track === undefined"
+              :aria-disabled="!canAdd || item.isAdded || item.track === undefined"
               :aria-describedby="item.needsChoice ? `${hintId}-${item.number}` : undefined"
               @click="add(item)"
             >
@@ -132,6 +132,8 @@ const props = defineProps<{
   courses: Course[]
   selection: readonly CourseSelection[]
   status: 'loading' | 'error' | 'ready'
+  /** False while the student's selection is not known. */
+  canAdd: boolean
 }>()
 
 const emit = defineEmits<{
@@ -174,7 +176,7 @@ function choose(number: string | null, track: CourseTrack | undefined) {
 }
 
 function add({ number, track, isAdded }: (typeof visible.value)[number]) {
-  if (!number || track === undefined || isAdded) return
+  if (!props.canAdd || !number || track === undefined || isAdded) return
 
   emit('add', { syllabusNumber: number, track })
   // A course that is removed later is chosen anew.

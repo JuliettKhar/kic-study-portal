@@ -1,28 +1,55 @@
-/** `changed` and `unchanged` compare the draft with the last saved selection. */
-export type CourseSelectionStatus = 'unchanged' | 'changed' | 'saving' | 'saved' | 'error'
+/**
+ * `changed` and `unchanged` compare the draft with the last saved selection. In `loading` and
+ * `unavailable` the saved selection is not known, so nothing can be changed or saved.
+ */
+export type CourseSelectionStatus =
+  'loading' | 'unavailable' | 'unchanged' | 'changed' | 'saving' | 'saved' | 'error' | 'rejected'
+
+/** A save that hangs must end, because leaving the page waits for it. */
+const SAVE_TIMEOUT_MS = 10_000
 
 /**
- * The only place that loads and stores the selection. There is no endpoint yet, so the saved
- * selection lives in the page and is gone when the student leaves it. #61 adds the endpoint;
- * #62 loads `saved` from it and sends the selection here.
+ * The courses the student takes: a draft to edit, and the last saved version of it. The only
+ * place that loads and stores the selection; to be called in the setup of a page.
  */
-async function storeSelection(_selection: CourseSelection[]): Promise<void> {}
-
-/** The courses the student takes: a draft to edit, and the last saved version of it. */
 export function useCourseSelection() {
+  const { $api } = useNuxtApp()
+
   const saved = ref<CourseSelection[]>([])
   const draft = ref<CourseSelection[]>([])
-  const request = ref<'idle' | 'saving' | 'saved' | 'error'>('idle')
+  const loadStatus = ref<'loading' | 'error' | 'ready'>('loading')
+  const request = ref<'idle' | 'saving' | 'saved' | 'error' | 'rejected'>('idle')
+  /** The save on its way; whether it succeeded. */
+  let running: Promise<boolean> | undefined
 
   const isChanged = computed(() => !isSameSelection(draft.value, saved.value))
 
   const status = computed((): CourseSelectionStatus => {
+    if (loadStatus.value === 'loading') return 'loading'
+    if (loadStatus.value === 'error') return 'unavailable'
     if (request.value === 'saving') return 'saving'
     if (!isChanged.value) return request.value === 'saved' ? 'saved' : 'unchanged'
-    return request.value === 'error' ? 'error' : 'changed'
+    return request.value === 'error' || request.value === 'rejected' ? request.value : 'changed'
   })
 
+  // Not `useAsyncData`: its cache could show the selection of an earlier visit as the saved one.
+  async function load() {
+    loadStatus.value = 'loading'
+    try {
+      saved.value = await $api<CourseSelection[]>('/api/me/courses')
+      draft.value = saved.value
+      loadStatus.value = 'ready'
+    } catch {
+      // Shown on the page with a retry button.
+      loadStatus.value = 'error'
+    }
+  }
+  onMounted(load)
+
   function update(selection: CourseSelection[]) {
+    // An edit of an unknown selection could later replace the stored one.
+    if (loadStatus.value !== 'ready') return
+
     draft.value = selection
     // A message about the previous attempt no longer describes the draft.
     if (request.value !== 'saving') request.value = 'idle'
@@ -49,21 +76,44 @@ export function useCourseSelection() {
     update(saved.value)
   }
 
-  async function save() {
-    if (request.value === 'saving' || !isChanged.value) return
-
-    // The draft can change while the request is on its way; only what was sent is saved.
-    const sent = draft.value
+  async function store(selection: CourseSelection[]): Promise<boolean> {
     request.value = 'saving'
     try {
-      await storeSelection(sent)
-      saved.value = sent
+      await $api('/api/me/courses', { method: 'PUT', body: selection, timeout: SAVE_TIMEOUT_MS })
+      // The draft can change while the request is on its way; only what was sent is saved.
+      saved.value = selection
       request.value = 'saved'
-    } catch {
+      return true
+    } catch (error) {
       // Shown in the save bar; the draft is kept, so the student can try again.
-      request.value = 'error'
+      request.value = readErrorCode(error) === INVALID_SELECTION_CODE ? 'rejected' : 'error'
+      return false
     }
   }
 
-  return { draft: readonly(draft), status, add, remove, setTrack, reset, save }
+  async function save() {
+    if (loadStatus.value !== 'ready' || request.value === 'saving' || !isChanged.value) return
+
+    running = store(draft.value)
+    await running
+  }
+
+  // The schedule must not load before the new selection is stored. Sign-in is let through: a lost
+  // session redirects there from inside the request, which would otherwise wait for itself.
+  onBeforeRouteLeave(async (to) => {
+    if (request.value !== 'saving' || to.path === '/login') return
+    return running
+  })
+
+  return {
+    draft: readonly(draft),
+    loadStatus: readonly(loadStatus),
+    status,
+    load,
+    add,
+    remove,
+    setTrack,
+    reset,
+    save,
+  }
 }

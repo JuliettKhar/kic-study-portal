@@ -6,8 +6,7 @@
         <Icon v-else-if="status === 'saved'" name="lucide:check" aria-hidden="true" />
         {{ $t(`courses.save.status.${status}`) }}
       </p>
-      <!-- Temporary, and only here: #62 replaces it when the selection is really stored. -->
-      <p class="save-bar__note">{{ $t('courses.save.temporaryNote') }}</p>
+      <p class="save-bar__note">{{ $t('courses.save.note') }}</p>
     </div>
 
     <!-- `aria-disabled` instead of `disabled`: the pressed button keeps the focus. -->
@@ -32,7 +31,7 @@ const props = defineProps<{ status: CourseSelectionStatus }>()
 
 const emit = defineEmits<{ save: []; reset: [] }>()
 
-const canSave = computed(() => props.status === 'changed' || props.status === 'error')
+const canSave = computed(() => ['changed', 'error', 'rejected'].includes(props.status))
 </script>
 
 <style scoped lang="scss">
@@ -75,7 +74,9 @@ const canSave = computed(() => props.status === 'changed' || props.status === 'e
       color: var(--color-on-surface);
     }
 
-    &--error {
+    &--error,
+    &--rejected,
+    &--unavailable {
       color: var(--color-error-text);
     }
   }

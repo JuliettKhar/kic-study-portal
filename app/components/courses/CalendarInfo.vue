@@ -5,8 +5,9 @@
       {{ $t('courses.calendarInfo.title') }}
     </h2>
     <ul class="calendar-info__list">
-      <li>{{ $t('courses.calendarInfo.current') }}</li>
-      <li>{{ $t('courses.calendarInfo.planned') }}</li>
+      <li>{{ $t('courses.calendarInfo.selected') }}</li>
+      <li>{{ $t('courses.calendarInfo.others') }}</li>
+      <li>{{ $t('courses.calendarInfo.stored') }}</li>
       <li>{{ $t('courses.calendarInfo.untouched') }}</li>
     </ul>
   </section>
