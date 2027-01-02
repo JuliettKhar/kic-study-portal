@@ -274,6 +274,8 @@ useHead({ title: () => `${t('courses.title')} | ${t('common.brandTitle')}` })
 @media (max-height: 30rem), (max-width: 18rem), (min-width: bp.$mobile) and (max-width: 40rem) {
   .my-courses .my-courses__save {
     position: static;
+    // Where it is in the document, so that the Tab key does not jump over the lists.
+    order: 0;
   }
 
   // Only the layout's own bars are left to keep clear of.
