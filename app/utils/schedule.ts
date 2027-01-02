@@ -1,5 +1,5 @@
 // Explicit import with an extension: the unit tests run this file in plain Node (`npm test`).
-import { addDays, addMonths, getWeekday } from '../../shared/utils/schedule.ts'
+import { addDays, addMonths, getWeekday, listDays, toMonth } from '../../shared/utils/schedule.ts'
 import type {
   ScheduleClass,
   ScheduleDayEvent,
@@ -35,6 +35,33 @@ export function getMonthWeeks(month: string): string[][] {
   }
 
   return weeks
+}
+
+/** Monday to Sunday of the week a day belongs to. */
+export function getWeekDays(date: string): string[] {
+  const monday = addDays(date, -((getWeekday(date) + 6) % 7))
+  return listDays(monday, addDays(monday, 6))
+}
+
+/** The other `YYYY-MM` month in the week of a day; its own month when the week has only one. */
+export function getOtherWeekMonth(date: string): string {
+  const own = toMonth(date)
+  return (
+    getWeekDays(date)
+      .map(toMonth)
+      .find((month) => month !== own) ?? own
+  )
+}
+
+/** What the dots of a calendar day stand for. */
+export type CalendarMark = 'class' | 'deadline' | 'exam'
+
+export function getMarks(summary?: CalendarDaySummary): CalendarMark[] {
+  const marks: CalendarMark[] = []
+  if (summary?.classes) marks.push('class')
+  if (summary?.deadlines) marks.push('deadline')
+  if (summary?.exams) marks.push('exam')
+  return marks
 }
 
 /** Formats a JST day for display (ADR-0004: always in JST). */

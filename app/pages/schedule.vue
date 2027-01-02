@@ -1,14 +1,50 @@
 <template>
   <div class="schedule">
     <header class="schedule__header">
-      <h1 class="schedule__heading">{{ $t('schedule.title') }}</h1>
-      <p class="schedule__subtitle">{{ $t('schedule.subtitle', { month: monthLabel }) }}</p>
+      <div class="schedule__titles">
+        <p class="schedule__month">{{ monthLabel }}</p>
+        <h1 class="schedule__heading">
+          {{ $t('schedule.title') }}
+          <span v-if="locale === 'ja'" class="schedule__heading-en" lang="en">
+            {{ $t('schedule.title', {}, { locale: 'en' }) }}
+          </span>
+        </h1>
+        <p class="schedule__subtitle">{{ $t('schedule.subtitle', { month: monthLabel }) }}</p>
+      </div>
+      <!-- On desktop the button is in the calendar. -->
+      <UiButton
+        v-if="calendarUrl"
+        class="schedule__google"
+        :href="calendarUrl"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <template #icon>
+          <Icon name="lucide:plus" aria-hidden="true" />
+        </template>
+        {{ $t('schedule.calendar.addToGoogle') }}
+      </UiButton>
     </header>
 
     <div class="schedule__grid">
+      <!-- Both are rendered and CSS shows one, so the server needs no screen width. -->
+      <ScheduleWeekStrip
+        class="schedule__week"
+        :selected="selected"
+        :today="today"
+        :days="weekDays"
+        :status="weekStatus"
+        :error-text="getErrorText(weekErrorCode)"
+        @update:selected="selectWeekDay"
+      >
+        <template v-if="notice" #notice>
+          <ScheduleNotice :notice="notice" />
+        </template>
+      </ScheduleWeekStrip>
       <ScheduleMonthCalendar
         v-model:month="month"
         v-model:selected="selected"
+        class="schedule__calendar"
         :today="today"
         :days="days"
         :status="visible.status.value"
@@ -16,22 +52,7 @@
         :calendar-url="calendarUrl"
       >
         <template v-if="notice" #notice>
-          <!-- A plain link: sign-in is a server route that redirects to Google. -->
-          <a v-if="notice === 'grantAccess'" class="schedule__link" href="/auth/google">
-            {{ $t('schedule.notice.grantAccess') }}
-          </a>
-          <template v-else-if="notice === 'incomplete'">
-            {{ $t('schedule.notice.incomplete') }}
-          </template>
-          <template v-else>
-            <p class="schedule__notice">{{ $t('schedule.notice.noClasses') }}</p>
-            <p class="schedule__notice">
-              {{ $t('schedule.notice.chooseCourses') }}
-              <NuxtLink class="schedule__link" to="/settings/courses">
-                {{ $t('common.myCourses') }}
-              </NuxtLink>
-            </p>
-          </template>
+          <ScheduleNotice :notice="notice" />
         </template>
       </ScheduleMonthCalendar>
 
@@ -52,13 +73,11 @@
 </template>
 
 <script setup lang="ts">
-import type { ScheduleCache } from '~/composables/useSchedule'
-
 definePageMeta({
   middleware: 'auth',
 })
 
-const { t, localeProperties } = useI18n()
+const { t, locale, localeProperties } = useI18n()
 
 // Public view of the shared KIC calendar, where the student copies their classes from.
 const { classCalendarId } = useRuntimeConfig().public
@@ -73,10 +92,10 @@ onUnmounted(() => clearNuxtState('schedule-today'))
 const selected = ref(today.value)
 const month = ref(toMonth(today.value))
 
-const loadedMonths: ScheduleCache = shallowReactive(new Map())
-const visible = useSchedule(month, loadedMonths)
+const cache = createScheduleCache()
+const visible = useSchedule(month, cache)
 // The selected day keeps its classes while the calendar shows another month.
-const chosen = useSchedule(() => toMonth(selected.value), loadedMonths)
+const chosen = useSchedule(() => toMonth(selected.value), cache)
 
 const days = computed(() =>
   summarizeDays({
@@ -86,6 +105,54 @@ const days = computed(() =>
     exams: [],
   }),
 )
+
+// The mobile week can reach into another month. Wider screens do not show it, so they do not load it.
+const isMobile = ref(false)
+onMounted(() => {
+  // `$mobile` in tokens/_breakpoints.scss.
+  const query = window.matchMedia('(max-width: 767.98px)')
+  const update = () => (isMobile.value = query.matches)
+  update()
+  query.addEventListener('change', update)
+  onBeforeUnmount(() => query.removeEventListener('change', update))
+})
+// The strip has no month of its own, so the month line must not stay on another one.
+watch(isMobile, (mobile) => {
+  if (mobile) month.value = toMonth(selected.value)
+})
+const weekEdge = useSchedule(
+  () => (isMobile.value ? getOtherWeekMonth(selected.value) : toMonth(selected.value)),
+  cache,
+)
+
+const weekDays = computed(
+  () =>
+    new Map(
+      [chosen, weekEdge].flatMap(({ classes, dayEvents }) => [
+        ...summarizeDays({
+          classes: classes.value,
+          dayEvents: dayEvents.value,
+          deadlines: [],
+          exams: [],
+        }),
+      ]),
+    ),
+)
+const weekStatus = computed((): ScheduleStatus => {
+  const statuses = [chosen.status.value, weekEdge.status.value]
+  return (
+    statuses.find((status) => status === 'error') ??
+    statuses.find((status) => status === 'loading') ??
+    'ready'
+  )
+})
+const weekErrorCode = computed(() => chosen.errorCode.value ?? weekEdge.errorCode.value)
+
+/** The strip has no month of its own: the heading and the notice follow the selected day. */
+function selectWeekDay(date: string) {
+  selected.value = date
+  month.value = toMonth(date)
+}
 
 const selectedClasses = computed(() =>
   chosen.classes.value.filter((item) => item.date === selected.value),
@@ -129,10 +196,18 @@ useHead({ title: () => `${t('schedule.title')} | ${t('common.brandTitle')}` })
   flex-direction: column;
   gap: var(--space-lg);
 
-  &__header {
+  &__titles {
     display: flex;
     flex-direction: column;
     gap: var(--space-sm);
+  }
+
+  // Parts of the tablet and mobile mockups (#54).
+  &__week,
+  &__month,
+  &__heading-en,
+  & &__google {
+    display: none;
   }
 
   &__heading {
@@ -152,24 +227,6 @@ useHead({ title: () => `${t('schedule.title')} | ${t('common.brandTitle')}` })
     line-height: 1.75rem;
   }
 
-  &__notice {
-    margin: 0;
-
-    & + & {
-      margin-top: var(--space-sm);
-    }
-  }
-
-  &__link {
-    color: var(--color-primary);
-    font-weight: 600;
-
-    &:focus-visible {
-      outline: 2px solid var(--color-primary);
-      outline-offset: 2px;
-    }
-  }
-
   // Figma columns at 1280px: 559px and 393px.
   &__grid {
     display: grid;
@@ -185,11 +242,34 @@ useHead({ title: () => `${t('schedule.title')} | ${t('common.brandTitle')}` })
     min-width: 0;
   }
 
-  // One column keeps the page usable; the tablet and mobile design is #54.
+  // Tablet (Figma 303:473).
   @media (max-width: bp.$tablet - 0.02px) {
+    &__header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    &__titles {
+      gap: var(--space-xs);
+      min-width: 0;
+    }
+
     &__heading {
       font-size: var(--font-size-headline-md);
       line-height: 2rem;
+    }
+
+    &__heading-en {
+      display: inline;
+      color: var(--color-primary);
+
+      &::before {
+        color: var(--color-on-surface-faint);
+        font-weight: 400;
+        content: '/ ';
+      }
     }
 
     &__subtitle {
@@ -197,8 +277,79 @@ useHead({ title: () => `${t('schedule.title')} | ${t('common.brandTitle')}` })
       line-height: 1.25rem;
     }
 
+    & &__google {
+      display: inline-flex;
+      flex: none;
+      border-radius: var(--radius-lg);
+      font-size: var(--font-size-body-xs);
+      line-height: 1rem;
+    }
+
     &__grid {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    &__panels {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+
+      > :first-child {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+
+  // Mobile (Figma 303:870): a week instead of the month.
+  @media (max-width: bp.$mobile - 0.02px) {
+    gap: var(--space-md);
+
+    &__header {
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    &__titles {
+      gap: 0;
+    }
+
+    &__month {
+      display: block;
+      margin: 0;
+      color: var(--color-on-surface-muted);
+      font-family: var(--font-ui);
+      font-size: var(--font-size-body-xs);
+      font-weight: 600;
+      line-height: 1.5rem;
+    }
+
+    &__subtitle,
+    &__heading-en,
+    &__calendar {
+      display: none;
+    }
+
+    &__week {
+      display: block;
+    }
+
+    & &__google {
+      gap: var(--space-xs);
+      padding: var(--space-sm) 0.75rem;
+      border-color: var(--color-outline-variant);
+      border-radius: var(--radius-full);
+      background: var(--color-surface-lowest);
+      color: var(--color-on-surface-strong);
+      font-weight: 500;
+
+      &:hover {
+        background: var(--color-surface-subtle);
+      }
+    }
+
+    &__panels {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-md);
     }
   }
 }

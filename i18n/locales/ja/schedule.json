@@ -6,6 +6,9 @@
     "calendar": {
       "previousMonth": "前の月",
       "nextMonth": "次の月",
+      "previousWeek": "前の週",
+      "nextWeek": "次の週",
+      "today": "今日",
       "addToGoogle": "Googleカレンダーに追加",
       "events": "予定なし | 予定{n}件 | 予定{n}件",
       "legend": {

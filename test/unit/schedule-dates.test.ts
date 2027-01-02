@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { formatJstDate, getMonthWeeks, summarizeDays } from '../../app/utils/schedule.ts'
+import {
+  formatJstDate,
+  getMarks,
+  getMonthWeeks,
+  getOtherWeekMonth,
+  getWeekDays,
+  summarizeDays,
+} from '../../app/utils/schedule.ts'
 import {
   addDays,
   addMonths,
@@ -30,6 +37,29 @@ test('a month grid starts on Sunday and has four to six weeks', () => {
   assert.equal(october[0]?.[0], '2024-09-29')
   assert.equal(getMonthWeeks('2026-02').length, 4)
   assert.equal(getMonthWeeks('2026-08').length, 6)
+})
+
+test('a week runs from Monday to Sunday, also across months and years', () => {
+  const week = getWeekDays('2027-01-02')
+  assert.equal(week.length, 7)
+  assert.deepEqual([week[0], week[6]], ['2026-12-28', '2027-01-03'])
+  // Sunday closes the week, Monday opens the next one.
+  assert.deepEqual(getWeekDays('2027-01-03'), week)
+  assert.equal(getWeekDays('2027-01-04')[0], '2027-01-04')
+})
+
+test('a week that reaches into another month names it, from either side', () => {
+  assert.equal(getOtherWeekMonth('2027-01-02'), '2026-12')
+  assert.equal(getOtherWeekMonth('2026-12-29'), '2027-01')
+  assert.equal(getOtherWeekMonth('2027-01-13'), '2027-01')
+})
+
+test('a day is marked once per kind', () => {
+  assert.deepEqual(getMarks(), [])
+  assert.deepEqual(getMarks({ classes: 3, deadlines: 0, exams: 1, labels: ['x'] }), [
+    'class',
+    'exam',
+  ])
 })
 
 test('only existing days written as YYYY-MM-DD are accepted', () => {

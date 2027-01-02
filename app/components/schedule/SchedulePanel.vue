@@ -6,6 +6,10 @@
     :icon-tone="iconTone"
     :aria-busy="status === 'loading'"
   >
+    <template v-if="$slots.actions" #actions>
+      <slot name="actions" />
+    </template>
+
     <div v-if="status === 'loading'" class="schedule-panel__loading" role="status">
       <span class="schedule-panel__sr-only">{{ $t('schedule.loading') }}</span>
       <UiSkeleton width="40%" />

@@ -14,37 +14,56 @@ function readErrorCode(error: unknown): string | undefined {
   return typeof details.code === 'string' ? details.code : undefined
 }
 
-/** Months already loaded, `YYYY-MM` → answer. Owned by the page, so it is gone when the page is left. */
-export type ScheduleCache = Map<string, ScheduleResponse>
+/** Owned by the page, so it is gone when the page is left. */
+export interface ScheduleCache {
+  /** Months already loaded, `YYYY-MM` → answer. */
+  months: Map<string, ScheduleResponse>
+  /** Months on their way, so that several readers of one month share its request. */
+  requests: Map<string, Promise<ScheduleResponse>>
+}
+
+export function createScheduleCache(): ScheduleCache {
+  return { months: shallowReactive(new Map()), requests: new Map() }
+}
 
 /**
  * Schedule of one `YYYY-MM` month from `/api/schedule`. Each month has its own key, so changing
- * the month never shows the previous one's data, and equal months share one request.
- * A month in `cache` is shown at once and refreshed in the background; `cache` must be reactive.
+ * the month never shows the previous one's data. A month in `cache` is shown at once and refreshed
+ * in the background; calls with the same `cache` share requests.
  */
 export function useSchedule(month: MaybeRefOrGetter<string>, cache: ScheduleCache) {
   const { $api } = useNuxtApp()
   // A computed string changes only with the month: choosing another day must not reload it.
   const current = computed(() => toValue(month))
 
-  const { status, error } = useAsyncData(
-    () => `schedule-${current.value}`,
-    async () => {
-      // Read before waiting: the visible month can change while the answer is on its way.
-      const requested = current.value
-      const from = `${requested}-01`
-      const response = await $api<ScheduleResponse>('/api/schedule', {
-        query: { from, to: addDays(addMonths(from, 1), -1) },
-      })
+  function load(requested: string): Promise<ScheduleResponse> {
+    const running = cache.requests.get(requested)
+    if (running) return running
 
-      cache.set(requested, response)
-      return response
-    },
+    const from = `${requested}-01`
+    const request = $api<ScheduleResponse>('/api/schedule', {
+      query: { from, to: addDays(addMonths(from, 1), -1) },
+    })
+      .then((response) => {
+        cache.months.set(requested, response)
+        return response
+      })
+      .finally(() => cache.requests.delete(requested))
+    cache.requests.set(requested, request)
+    return request
+  }
+
+  // Nuxt keeps the handler of the call that created a key, and this one reads its own `current`.
+  // With a key shared between calls, a retry would load the month of another call.
+  const id = useId()
+  const { status, error } = useAsyncData(
+    () => `schedule-${id}-${current.value}`,
+    () => load(current.value),
     // Google data loads in the browser, so a slow call does not hold the page (ADR-0003).
     { server: false, lazy: true, dedupe: 'defer' },
   )
 
-  const response = computed(() => cache.get(current.value))
+  const response = computed(() => cache.months.get(current.value))
 
   return {
     classes: computed(() => response.value?.classes ?? []),

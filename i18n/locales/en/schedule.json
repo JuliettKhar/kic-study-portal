@@ -6,6 +6,9 @@
     "calendar": {
       "previousMonth": "Previous month",
       "nextMonth": "Next month",
+      "previousWeek": "Previous week",
+      "nextWeek": "Next week",
+      "today": "Today",
       "addToGoogle": "Add to Google Calendar",
       "events": "no events | {n} event | {n} events",
       "legend": {

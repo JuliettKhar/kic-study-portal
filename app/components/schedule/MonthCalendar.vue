@@ -12,6 +12,9 @@
         >
           <Icon name="lucide:chevron-left" aria-hidden="true" />
         </button>
+        <button type="button" class="month-calendar__today" @click="goToToday">
+          {{ $t('schedule.calendar.today') }}
+        </button>
         <button
           type="button"
           class="month-calendar__arrow"
@@ -72,21 +75,18 @@
               }"
               :data-date="day.date"
               :tabindex="day.date === tabStop ? 0 : -1"
-              :aria-label="dayLabel(day)"
+              :aria-label="dayLabel(day.date, status, day.summary)"
               :aria-pressed="day.date === selected"
               :aria-current="day.date === today ? 'date' : undefined"
               @click="selectDay(day.date)"
             >
               <span class="month-calendar__number">{{ day.number }}</span>
               <UiSkeleton v-if="status === 'loading'" width="60%" height="0.375rem" />
-              <span v-if="day.dots.length" class="month-calendar__dots">
-                <span
-                  v-for="dot in day.dots"
-                  :key="dot"
-                  class="month-calendar__dot"
-                  :class="`month-calendar__dot--${dot}`"
-                />
-              </span>
+              <ScheduleCalendarMarks
+                v-if="day.marks.length"
+                :marks="day.marks"
+                :inverted="day.date === selected"
+              />
               <span v-if="day.summary?.labels.length" class="month-calendar__label">
                 {{ day.summary.labels.join(', ') }}
               </span>
@@ -112,29 +112,18 @@
       <slot name="notice" />
     </div>
 
-    <ul class="month-calendar__legend">
-      <li v-for="item in LEGEND" :key="item.kind" class="month-calendar__legend-item">
-        <span
-          class="month-calendar__legend-dot"
-          :class="`month-calendar__dot--${item.kind}`"
-          aria-hidden="true"
-        />
-        {{ $t(item.labelKey) }}
-      </li>
-    </ul>
+    <ScheduleCalendarLegend class="month-calendar__legend" />
   </UiCard>
 </template>
 
 <script setup lang="ts">
-type DotKind = 'class' | 'deadline' | 'exam'
-
 interface CalendarDay {
   date: string
   number: number
   inMonth: boolean
   isWeekend: boolean
   summary?: CalendarDaySummary
-  dots: DotKind[]
+  marks: CalendarMark[]
 }
 
 const props = defineProps<{
@@ -153,14 +142,9 @@ const month = defineModel<string>('month', { required: true })
 /** Selected day, `YYYY-MM-DD`. */
 const selected = defineModel<string>('selected', { required: true })
 
-const LEGEND = [
-  { kind: 'class', labelKey: 'schedule.calendar.legend.class' },
-  { kind: 'deadline', labelKey: 'schedule.calendar.legend.deadline' },
-  { kind: 'exam', labelKey: 'schedule.calendar.legend.exam' },
-] as const
-
-const { t, localeProperties } = useI18n()
+const { localeProperties } = useI18n()
 const language = computed(() => localeProperties.value.language ?? 'ja-JP')
+const dayLabel = useDayLabel()
 
 const titleId = useId()
 const grid = useTemplateRef<HTMLTableElement>('grid')
@@ -182,7 +166,7 @@ const weeks = computed(() =>
         inMonth: toMonth(date) === month.value,
         isWeekend: weekday === 0 || weekday === 6,
         summary,
-        dots: getDots(summary),
+        marks: getMarks(summary),
       }
     }),
   ),
@@ -205,32 +189,13 @@ const tabStop = computed(
     `${month.value}-01`,
 )
 
-function getDots(summary?: CalendarDaySummary): DotKind[] {
-  const dots: DotKind[] = []
-  if (summary?.classes) dots.push('class')
-  if (summary?.deadlines) dots.push('deadline')
-  if (summary?.exams) dots.push('exam')
-  return dots
-}
-
-function dayLabel({ date, summary }: CalendarDay): string {
-  const day = formatJstDate(date, language.value, {
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric',
-  })
-  const labels = summary?.labels ?? []
-  const count = summary
-    ? summary.classes + summary.deadlines + summary.exams + summary.labels.length
-    : 0
-
-  // Without data the count would be wrong, not zero.
-  const parts = props.status === 'ready' ? [day, t('schedule.calendar.events', count)] : [day]
-  return [...parts, ...labels].join(', ')
-}
-
 function shiftMonth(amount: number) {
   month.value = toMonth(addMonths(`${month.value}-01`, amount))
+}
+
+function goToToday() {
+  month.value = toMonth(props.today)
+  selectDay(props.today)
 }
 
 function selectDay(date: string) {
@@ -278,6 +243,8 @@ async function onKeydown(event: KeyboardEvent) {
 </script>
 
 <style scoped lang="scss">
+@use '~/assets/styles/tokens/breakpoints' as bp;
+
 .month-calendar {
   &__header {
     display: flex;
@@ -428,42 +395,6 @@ async function onKeydown(event: KeyboardEvent) {
     outline-offset: 4px;
   }
 
-  &__dots {
-    display: flex;
-    gap: 2px;
-  }
-
-  &__dot {
-    width: 0.375rem;
-    height: 0.375rem;
-    border-radius: var(--radius-full);
-  }
-
-  &__dot--class {
-    background: var(--color-primary);
-  }
-
-  &__dot--deadline {
-    background: var(--color-warning);
-  }
-
-  &__dot--exam {
-    background: var(--color-error-text);
-  }
-
-  &__day--selected &__dot--class {
-    background: var(--color-on-primary);
-  }
-
-  &__day--selected &__dot--deadline {
-    background: var(--color-tertiary-fixed);
-  }
-
-  // A ring tells the exam from the similar light assignment dot on the blue background.
-  &__day--selected &__dot--exam {
-    box-shadow: 0 0 0 1px var(--color-on-primary);
-  }
-
   &__label {
     max-width: 100%;
     overflow: hidden;
@@ -495,29 +426,93 @@ async function onKeydown(event: KeyboardEvent) {
     white-space: nowrap;
   }
 
-  &__legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-xs) var(--space-md);
-    margin: var(--space-md) 0 0;
-    padding: var(--space-md) 0 0;
+  // Doubled to outrank the legend's own rules regardless of stylesheet order.
+  & &__legend {
+    margin-top: var(--space-md);
+    padding-top: var(--space-md);
     border-top: 1px solid var(--color-surface-highest);
-    list-style: none;
   }
 
-  &__legend-item {
-    display: flex;
-    align-items: center;
-    gap: var(--space-xs);
-    font-family: var(--font-ui);
-    font-size: var(--font-size-body-sm);
-    line-height: 1.25rem;
+  // In the tablet and mobile header of the page instead (#54).
+  & &__google {
+    @media (max-width: bp.$tablet - 0.02px) {
+      display: none;
+    }
   }
 
-  &__legend-dot {
-    width: var(--space-sm);
-    height: var(--space-sm);
-    border-radius: var(--radius-full);
+  &__today {
+    display: none;
+  }
+
+  // Tablet mockup: the legend and the navigation share the header row, and the rows are lower.
+  // Mobile shows the week strip instead, so this must not touch `display` there.
+  @media (min-width: bp.$mobile) and (max-width: bp.$tablet - 0.02px) {
+    &.month-calendar {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+      column-gap: var(--space-md);
+
+      > * {
+        grid-column: 1 / -1;
+      }
+    }
+
+    &__header {
+      display: contents;
+    }
+
+    &__title,
+    &__controls,
+    &.month-calendar > &__legend {
+      grid-row: 1;
+    }
+
+    &__title {
+      grid-column: 1;
+    }
+
+    &.month-calendar > &__legend {
+      grid-column: 2;
+      margin: 0;
+      padding: 0;
+      border: none;
+      font-size: var(--font-size-body-xs);
+    }
+
+    &__controls {
+      grid-column: 3;
+      border-radius: var(--radius-lg);
+      background: var(--color-surface-low);
+    }
+
+    &__today {
+      display: block;
+      padding: var(--space-xs) var(--space-sm);
+      border: none;
+      border-radius: var(--radius-md);
+      background: none;
+      color: var(--color-on-surface-strong);
+      font-family: var(--font-ui);
+      font-size: var(--font-size-body-xs);
+      font-weight: 600;
+      cursor: pointer;
+
+      &:hover {
+        background: var(--color-surface-container);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: 2px;
+      }
+    }
+
+    &__day,
+    &__outside {
+      min-height: 2.5rem;
+      padding-block: var(--space-xs);
+    }
   }
 }
 </style>

@@ -2,7 +2,7 @@
   <article class="schedule-class">
     <div class="schedule-class__head">
       <div class="schedule-class__info">
-        <UiBadge :variant="delivery.variant" shape="tag" size="sm">
+        <UiBadge class="schedule-class__delivery" :variant="delivery.variant" shape="tag" size="sm">
           {{ $t(delivery.labelKey) }}
         </UiBadge>
         <h3 class="schedule-class__title">{{ item.title }}</h3>
@@ -91,6 +91,8 @@ const period = computed(() => {
 </script>
 
 <style scoped lang="scss">
+@use '~/assets/styles/tokens/breakpoints' as bp;
+
 .schedule-class {
   display: flex;
   flex-direction: column;
@@ -205,6 +207,80 @@ const period = computed(() => {
     &:focus-visible {
       outline: 2px solid var(--color-primary);
       outline-offset: 2px;
+    }
+  }
+
+  // Tablet and mobile mockups: time and delivery, title, details and the button, one under another.
+  // The groups dissolve, so that their parts line up in the card itself.
+  @media (max-width: bp.$tablet - 0.02px) {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: var(--space-sm);
+    border-radius: var(--radius-xl);
+
+    &__head,
+    &__info,
+    &__foot,
+    &__places {
+      display: contents;
+    }
+
+    &__when {
+      flex-direction: row-reverse;
+      gap: var(--space-xs);
+      order: -2;
+      margin: 0;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--radius-md);
+      background: var(--color-surface-container);
+      color: var(--color-on-surface-strong);
+      font-size: var(--font-size-body-xs);
+      line-height: 1rem;
+    }
+
+    &__period {
+      color: inherit;
+      font-weight: 600;
+    }
+
+    & &__delivery {
+      order: -1;
+      padding: 0.1875rem var(--space-sm);
+      border-radius: var(--radius-md);
+      font-size: var(--font-size-body-xs);
+      line-height: 1rem;
+    }
+
+    &__title {
+      flex-basis: 100%;
+      font-size: var(--font-size-body-md);
+      line-height: 1.5rem;
+    }
+
+    &__meta {
+      margin-right: var(--space-sm);
+      font-size: var(--font-size-body-xs);
+      line-height: 1rem;
+    }
+
+    & &__join {
+      margin-left: auto;
+      border-radius: var(--radius-lg);
+    }
+  }
+
+  @media (max-width: bp.$mobile - 0.02px) {
+    &__delivery {
+      margin-left: auto;
+    }
+
+    & &__join {
+      flex-basis: 100%;
+      min-height: 2.75rem;
+      margin-top: var(--space-xs);
+      border-radius: var(--radius-xl);
+      font-size: var(--font-size-body-sm);
+      letter-spacing: normal;
     }
   }
 }
