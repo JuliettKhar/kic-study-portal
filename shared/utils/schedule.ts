@@ -24,14 +24,6 @@ export interface ScheduleClass {
   eventUrl?: string
 }
 
-export interface ScheduleDeadline {
-  id: string
-  /** JST day, `YYYY-MM-DD`. */
-  date: string
-  title: string
-  course: string
-}
-
 /** Exam dates are always planned ones: they are counted from the syllabus and can shift (#52). */
 export interface ScheduleExam {
   id: string

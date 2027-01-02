@@ -61,6 +61,8 @@ export default defineNuxtConfig({
       allowedDomain: 'st.kic.ac.jp',
     },
     public: {
+      // Linked where the portal shows only Google Classroom. Override with NUXT_PUBLIC_MOODLE_URL.
+      moodleUrl: 'https://moodle.kic.ac.jp',
       // Shared KIC class calendar: linked from the schedule page and never read as the student's own.
       // Override with NUXT_PUBLIC_CLASS_CALENDAR_ID.
       classCalendarId: 'kic.ac.jp_7ua3vkq97tjm0s5i37cr46bhv0@group.calendar.google.com',

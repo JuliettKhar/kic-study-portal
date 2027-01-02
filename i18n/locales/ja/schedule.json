@@ -39,8 +39,23 @@
     "deadlines": {
       "title": "直近の締切",
       "today": "今日",
+      "notSubmitted": "未提出",
+      "overdue": "締切超過",
+      "opensClassroom": "Classroomで開く（新しいタブ）",
+      "showAll": "すべて表示（{n}件）",
+      "showLess": "折りたたむ",
       "empty": "直近の締切はありません",
-      "error": "締切を読み込めませんでした"
+      "emptyIncomplete": "読み込めた科目には直近の締切はありません",
+      "incomplete": "一部の課題を読み込めませんでした。表示されていない締切がある可能性があります。",
+      "coverage": "Google Classroomの課題のみ表示しています。Moodleの課題はMoodleで確認してください。",
+      "openMoodle": "Moodleを開く",
+      "retry": "再試行",
+      "errors": {
+        "scopeMissing": "Google Classroomへのアクセスが許可されていません。",
+        "rateLimited": "Googleへのアクセスが集中しています。しばらくしてから再試行してください。",
+        "forbidden": "Google Classroomの読み取りが拒否されました。",
+        "unavailable": "Google Classroomから締切を読み込めませんでした。"
+      }
     },
     "exams": {
       "title": "試験日程",

@@ -65,8 +65,15 @@
           :status="chosen.status.value"
           :error-text="getErrorText(chosen.errorCode.value)"
         />
-        <!-- Deadlines arrive with #18, exams with the course catalog (#58). -->
-        <ScheduleDeadlinesPanel :deadlines="[]" :today="today" status="planned" />
+        <ScheduleDeadlinesPanel
+          :deadlines="deadlines"
+          :today="today"
+          :status="deadlinesStatus"
+          :error-code="deadlinesErrorCode"
+          :incomplete="deadlinesIncomplete"
+          @retry="retryDeadlines"
+        />
+        <!-- Exams arrive with the course catalog (#58). -->
         <ScheduleExamsPanel :exams="[]" status="planned" />
       </div>
     </div>
@@ -97,6 +104,15 @@ const cache = createScheduleCache()
 const visible = useSchedule(month, cache)
 // The selected day keeps its classes while the calendar shows another month.
 const chosen = useSchedule(() => toMonth(selected.value), cache)
+
+// A source of its own: a failing calendar does not hide the deadlines, and the other way round.
+const {
+  deadlines,
+  status: deadlinesStatus,
+  errorCode: deadlinesErrorCode,
+  incomplete: deadlinesIncomplete,
+  retry: retryDeadlines,
+} = useDeadlines()
 
 const days = computed(() =>
   summarizeDays({

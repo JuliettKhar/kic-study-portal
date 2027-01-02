@@ -1,11 +1,7 @@
 // Explicit import with an extension: the unit tests run this file in plain Node (`npm test`).
 import { addDays, addMonths, getWeekday, listDays, toMonth } from '../../shared/utils/schedule.ts'
-import type {
-  ScheduleClass,
-  ScheduleDayEvent,
-  ScheduleDeadline,
-  ScheduleExam,
-} from '../../shared/utils/schedule.ts'
+import type { Deadline } from '../../shared/utils/deadlines.ts'
+import type { ScheduleClass, ScheduleDayEvent, ScheduleExam } from '../../shared/utils/schedule.ts'
 
 /**
  * State of one data source, so a failing source does not hide the others.
@@ -78,7 +74,7 @@ export function formatJstDate(
 /** Groups everything the calendar marks by day. */
 export function summarizeDays(source: {
   classes: ScheduleClass[]
-  deadlines: ScheduleDeadline[]
+  deadlines: Deadline[]
   exams: ScheduleExam[]
   dayEvents: ScheduleDayEvent[]
 }): Map<string, CalendarDaySummary> {

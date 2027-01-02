@@ -39,8 +39,23 @@
     "deadlines": {
       "title": "Upcoming Deadlines",
       "today": "Today",
+      "notSubmitted": "Not submitted",
+      "overdue": "Overdue",
+      "opensClassroom": "Opens Classroom in a new tab",
+      "showAll": "Show all ({n})",
+      "showLess": "Show less",
       "empty": "No upcoming deadlines",
-      "error": "Could not load the deadlines"
+      "emptyIncomplete": "No upcoming deadlines in the courses that loaded",
+      "incomplete": "Some assignments could not be loaded, so deadlines may be missing.",
+      "coverage": "Only Google Classroom assignments are shown. Check Moodle for the others.",
+      "openMoodle": "Open Moodle",
+      "retry": "Try again",
+      "errors": {
+        "scopeMissing": "Access to Google Classroom is not granted.",
+        "rateLimited": "Google is receiving too many requests. Try again in a few minutes.",
+        "forbidden": "Google refused access to Classroom.",
+        "unavailable": "Could not load the deadlines from Google Classroom."
+      }
     },
     "exams": {
       "title": "Upcoming Exams",
