@@ -71,7 +71,7 @@ test('a presentation appears once per day, also when the student copied it', asy
   const title = '特定課題研究A 成果発表会'
   const event = classEvent({ summary: title })
   const { fetchGoogle } = fakeGoogle(OWN, {
-    me: [event],
+    me: [event, classEvent({ summary: 'Study group' }), classEvent({ summary: 'Study group' })],
     [SHARED]: [
       event,
       event,
@@ -84,7 +84,14 @@ test('a presentation appears once per day, also when the student copied it', asy
 
   assert.deepEqual(
     dayEvents,
-    ['2026-11-18', '2026-11-20', '2026-11-21'].map((date) => ({ date, title })),
+    [
+      { date: '2026-11-18', title },
+      { date: '2026-11-18', title: 'Study group' },
+      { date: '2026-11-18', title: 'Study group' },
+      { date: '2026-11-20', title },
+      { date: '2026-11-21', title },
+    ],
+    'two events of the student with one title both stay',
   )
   assert.deepEqual(classes, [], 'a class of a course that is not selected stays hidden')
 })

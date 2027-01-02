@@ -356,9 +356,17 @@ export function readPresentations(events: unknown[], range: DateRange): Schedule
     .flatMap((event) => toDayEvents(event, range))
 }
 
-/** One entry per day and title, e.g. when a student copied an event of the shared calendar. */
-export function mergeDayEvents(dayEvents: ScheduleDayEvent[]): ScheduleDayEvent[] {
-  return [...new Map(dayEvents.map((item) => [`${item.date} ${item.title}`, item])).values()]
+/** Adds shared events once per day and title, unless the student has a copy. Own ones all stay. */
+export function mergeDayEvents(
+  own: ScheduleDayEvent[],
+  shared: ScheduleDayEvent[],
+): ScheduleDayEvent[] {
+  const merged = [...own]
+  for (const event of shared) {
+    const isKnown = merged.some(({ date, title }) => date === event.date && title === event.title)
+    if (!isKnown) merged.push(event)
+  }
+  return merged
 }
 
 /** How useful a duplicate is: a meeting link first, then an event the student can edit. */

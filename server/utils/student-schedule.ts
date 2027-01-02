@@ -145,10 +145,10 @@ export async function readStudentSchedule(
     classes: mergeClasses(
       shared ? applySelection(ownClasses, shared.classes, selected) : ownClasses,
     ),
-    dayEvents: mergeDayEvents([
-      ...loaded.flatMap((result) => result.value.dayEvents),
-      ...(shared?.dayEvents ?? []),
-    ]),
+    dayEvents: mergeDayEvents(
+      loaded.flatMap((result) => result.value.dayEvents),
+      shared?.dayEvents ?? [],
+    ),
     terms: shared?.terms ?? [],
     incomplete: failures.length > 0,
   }
