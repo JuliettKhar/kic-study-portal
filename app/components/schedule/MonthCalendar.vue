@@ -98,6 +98,8 @@
       </tbody>
     </table>
 
+    <!-- The cells cut long names off, and several events share one line there. -->
+    <p v-if="selectedLabels" class="month-calendar__labels">{{ selectedLabels }}</p>
     <p
       v-if="status === 'error'"
       class="month-calendar__message month-calendar__message--error"
@@ -177,6 +179,14 @@ const weekdays = computed(() =>
     short: formatJstDate(date, language.value, { weekday: 'short' }),
     long: formatJstDate(date, language.value, { weekday: 'long' }),
   })),
+)
+
+/** Only while the selected day is in the visible month. */
+const selectedLabels = computed(() =>
+  weeks.value
+    .flat()
+    .find(({ date, inMonth }) => inMonth && date === selected.value)
+    ?.summary?.labels.join(', '),
 )
 
 /** The single day reachable with Tab; arrow keys move between the others. */
@@ -403,6 +413,14 @@ async function onKeydown(event: KeyboardEvent) {
     line-height: 0.625rem;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  &__labels {
+    margin: var(--space-sm) 0 0;
+    color: var(--color-error-text);
+    font-size: var(--font-size-body-sm);
+    line-height: 1.25rem;
+    overflow-wrap: anywhere;
   }
 
   &__message {
