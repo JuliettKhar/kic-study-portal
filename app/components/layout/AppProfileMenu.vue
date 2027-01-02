@@ -38,6 +38,11 @@
 
           <hr class="app-profile-menu__divider" />
 
+          <NuxtLink to="/settings/courses" class="app-profile-menu__item" @click="isOpen = false">
+            <Icon name="lucide:list-checks" class="app-profile-menu__item-icon" />
+            {{ $t('common.myCourses') }}
+          </NuxtLink>
+
           <button
             type="button"
             class="app-profile-menu__item app-profile-menu__item--danger"
@@ -193,7 +198,12 @@ async function signOut() {
     font-family: var(--font-ui);
     font-size: var(--font-size-body-sm);
     text-align: left;
+    text-decoration: none;
     cursor: pointer;
+
+    &:hover {
+      background: var(--color-surface-container);
+    }
 
     &:focus-visible {
       outline: 2px solid var(--color-primary);

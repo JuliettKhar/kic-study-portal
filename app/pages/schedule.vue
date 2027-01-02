@@ -23,7 +23,15 @@
           <template v-else-if="notice === 'incomplete'">
             {{ $t('schedule.notice.incomplete') }}
           </template>
-          <template v-else>{{ $t('schedule.notice.noClasses') }}</template>
+          <template v-else>
+            <p class="schedule__notice">{{ $t('schedule.notice.noClasses') }}</p>
+            <p class="schedule__notice">
+              {{ $t('schedule.notice.chooseCourses') }}
+              <NuxtLink class="schedule__link" to="/settings/courses">
+                {{ $t('common.myCourses') }}
+              </NuxtLink>
+            </p>
+          </template>
         </template>
       </ScheduleMonthCalendar>
 
@@ -142,6 +150,14 @@ useHead({ title: () => `${t('schedule.title')} | ${t('common.brandTitle')}` })
     font-family: var(--font-ui);
     font-size: var(--font-size-body-lg);
     line-height: 1.75rem;
+  }
+
+  &__notice {
+    margin: 0;
+
+    & + & {
+      margin-top: var(--space-sm);
+    }
   }
 
   &__link {

@@ -48,6 +48,7 @@
     "notice": {
       "incomplete": "Some calendars could not be loaded, so classes may be missing.",
       "noClasses": "No classes found in your calendars this month. Choose \"Add to Google Calendar\" to open the school calendar, and copy the classes you take to your own calendar. They will then appear here.",
+      "chooseCourses": "You can also choose the courses you take. Showing them here is still in progress.",
       "grantAccess": "Sign in again and allow access"
     },
     "errors": {
