@@ -5,6 +5,7 @@ import {
   getMarks,
   getMonthWeeks,
   getOtherWeekMonth,
+  getTrustedSummary,
   getWeekDays,
   summarizeDays,
 } from '../../app/utils/schedule.ts'
@@ -107,4 +108,18 @@ test('a term covers its first and last day, and days between two terms have none
     days.map((day) => findTerm(terms, day)),
     [undefined, '秋1期', '秋1期', undefined, '秋2期', undefined],
   )
+})
+
+test('deadlines stay on the calendar while the classes are loading or failed', () => {
+  const both = { classes: 2, deadlines: 1, exams: 0, labels: ['x'] }
+  assert.deepEqual(getMarks(getTrustedSummary(both, 'ready')), ['class', 'deadline'])
+  for (const status of ['loading', 'error'] as const) {
+    assert.deepEqual(getTrustedSummary(both, status), {
+      classes: 0,
+      deadlines: 1,
+      exams: 0,
+      labels: [],
+    })
+    assert.equal(getTrustedSummary({ ...both, deadlines: 0 }, status), undefined)
+  }
 })

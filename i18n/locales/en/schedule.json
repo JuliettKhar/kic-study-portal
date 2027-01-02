@@ -12,6 +12,7 @@
       "today": "Today",
       "addToGoogle": "Add to Google Calendar",
       "events": "no events | {n} event | {n} events",
+      "deadlines": "{n} assignment due | {n} assignments due",
       "legend": {
         "class": "Lecture",
         "deadline": "Assignment",

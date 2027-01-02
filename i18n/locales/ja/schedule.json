@@ -12,6 +12,7 @@
       "today": "今日",
       "addToGoogle": "Googleカレンダーに追加",
       "events": "予定なし | 予定{n}件 | 予定{n}件",
+      "deadlines": "未提出の課題{n}件 | 未提出の課題{n}件",
       "legend": {
         "class": "授業",
         "deadline": "課題",

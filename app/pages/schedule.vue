@@ -118,7 +118,7 @@ const days = computed(() =>
   summarizeDays({
     classes: visible.classes.value,
     dayEvents: visible.dayEvents.value,
-    deadlines: [],
+    deadlines: deadlines.value,
     exams: [],
   }),
 )
@@ -137,19 +137,23 @@ onMounted(() => {
 watch(isMobile, (mobile) => {
   if (mobile) month.value = toMonth(selected.value)
 })
-const weekEdge = useSchedule(
-  () => (isMobile.value ? getOtherWeekMonth(selected.value) : toMonth(selected.value)),
-  cache,
+const weekEdgeMonth = computed(() =>
+  isMobile.value ? getOtherWeekMonth(selected.value) : toMonth(selected.value),
 )
+const weekEdge = useSchedule(weekEdgeMonth, cache)
 
 const weekDays = computed(
   () =>
     new Map(
-      [chosen, weekEdge].flatMap(({ classes, dayEvents }) => [
+      [
+        { source: chosen, sourceMonth: toMonth(selected.value) },
+        { source: weekEdge, sourceMonth: weekEdgeMonth.value },
+      ].flatMap(({ source, sourceMonth }) => [
         ...summarizeDays({
-          classes: classes.value,
-          dayEvents: dayEvents.value,
-          deadlines: [],
+          classes: source.classes.value,
+          dayEvents: source.dayEvents.value,
+          // Only its own month, or these days would replace the ones of the other month.
+          deadlines: deadlines.value.filter(({ date }) => toMonth(date) === sourceMonth),
           exams: [],
         }),
       ]),

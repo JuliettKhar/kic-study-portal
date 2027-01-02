@@ -182,6 +182,9 @@ const formatDue = ({ date, time }: Deadline) =>
 
   &__date {
     flex-shrink: 0;
+    justify-content: center;
+    // Fits the longest date, so the texts line up.
+    min-width: 3.75rem;
     margin-top: var(--space-xs);
   }
 

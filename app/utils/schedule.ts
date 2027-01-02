@@ -49,6 +49,20 @@ export function getOtherWeekMonth(date: string): string {
   )
 }
 
+/**
+ * What may be shown of a day. Classes and events are not trusted while the calendar is loading or
+ * failed; deadlines come from another source, so they stay.
+ */
+export function getTrustedSummary(
+  summary: CalendarDaySummary | undefined,
+  calendarStatus: ScheduleStatus,
+): CalendarDaySummary | undefined {
+  if (calendarStatus === 'ready' || !summary) return summary
+  return summary.deadlines > 0
+    ? { classes: 0, deadlines: summary.deadlines, exams: 0, labels: [] }
+    : undefined
+}
+
 /** What the dots of a calendar day stand for. */
 export type CalendarMark = 'class' | 'deadline' | 'exam'
 

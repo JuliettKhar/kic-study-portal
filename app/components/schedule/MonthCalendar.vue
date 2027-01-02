@@ -81,7 +81,11 @@
               @click="selectDay(day.date)"
             >
               <span class="month-calendar__number">{{ day.number }}</span>
-              <UiSkeleton v-if="status === 'loading'" width="60%" height="0.375rem" />
+              <UiSkeleton
+                v-if="status === 'loading' && !day.marks.length"
+                width="60%"
+                height="0.375rem"
+              />
               <ScheduleCalendarMarks
                 v-if="day.marks.length"
                 :marks="day.marks"
@@ -158,8 +162,7 @@ const monthLabel = computed(() =>
 const weeks = computed(() =>
   getMonthWeeks(month.value).map((week) =>
     week.map((date): CalendarDay => {
-      // Marks are not trusted while the source is loading or failed.
-      const summary = props.status === 'ready' ? props.days.get(date) : undefined
+      const summary = getTrustedSummary(props.days.get(date), props.status)
       const weekday = getWeekday(date)
 
       return {

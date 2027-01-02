@@ -41,7 +41,11 @@
         >
           <span class="week-strip__weekday">{{ day.weekday }}</span>
           <span class="week-strip__number">{{ Number(day.date.slice(8)) }}</span>
-          <UiSkeleton v-if="status === 'loading'" width="60%" height="0.375rem" />
+          <UiSkeleton
+            v-if="status === 'loading' && !day.marks.length"
+            width="60%"
+            height="0.375rem"
+          />
           <ScheduleCalendarMarks
             v-else
             class="week-strip__marks"
@@ -94,8 +98,7 @@ const dates = computed(() => getWeekDays(selected.value))
 const week = computed(() =>
   dates.value
     .map((date) => {
-      // Marks are not trusted while the source is loading or failed.
-      const summary = props.status === 'ready' ? props.days.get(date) : undefined
+      const summary = getTrustedSummary(props.days.get(date), props.status)
       const weekday = getWeekday(date)
       return {
         date,
