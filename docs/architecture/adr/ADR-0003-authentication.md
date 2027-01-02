@@ -68,6 +68,8 @@ Only read access is requested, and only to the signed-in student's own data. Tea
 
 Meet links come from Calendar events, so no separate Meet scope is required.
 
+`classroom.course-work.readonly` is not in Google's current reference, which names `classroom.coursework.me.readonly` for `courseWork.list`. Checked with a student account on 2027-01-02 (#18): Google grants the older scope under its own name, and `courses.list`, `courseWork.list` and `studentSubmissions.list` all answer 200 with the scopes above, so it is kept. If Google stops accepting it, its insufficient-scope answer becomes `google_scope_missing`, and signing in again will not help: the scope then has to be replaced in `google-scopes.ts` and in the consent screen (Data Access), and every student has to sign in again.
+
 The grant is requested with `access_type=offline` and `prompt=consent` so that Google returns a refresh token.
 
 ### Google API access

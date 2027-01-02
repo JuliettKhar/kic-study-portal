@@ -121,6 +121,8 @@ domain — the dev server log prints the rejected and the expected one. An empty
 The class schedule shows the courses you select in My courses (`/settings/courses`) and the classes in your own Google
 calendars, so select a course or copy a class there to see data.
 `NUXT_PUBLIC_CLASS_CALENDAR_ID` overrides the ID of the shared KIC calendar; the default works for everyone.
+Its deadlines panel shows your unsubmitted Google Classroom assignments. `NUXT_PUBLIC_MOODLE_URL` overrides the
+Moodle address linked there.
 
 Flow and scopes: `docs/architecture/adr/ADR-0003-authentication.md`. Schedule source:
 `docs/architecture/adr/ADR-0005-schedule-data-source.md`.
