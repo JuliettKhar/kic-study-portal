@@ -65,6 +65,10 @@
             @update:model-value="(track) => track && emit('setTrack', item.number, track)"
           />
           <UiBadge v-else shape="tag">{{ $t(`courses.track.${item.track}`) }}</UiBadge>
+          <!-- The course got a second track after it was saved. -->
+          <p v-if="item.needsTrack && !item.track" class="selected-panel__missing">
+            {{ $t('courses.selected.chooseTrack') }}
+          </p>
         </div>
       </li>
     </ul>

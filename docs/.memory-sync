@@ -1,5 +1,14 @@
 {
  "marked": "2027-01-02",
- "head": "6d5753f88cf219cbaf2b4c04b0aa44643828d51f",
- "dirty": {}
+ "head": "2478ed2584cba8c8d904f4edb3df3756ae120b32",
+ "dirty": {
+  "app/components/courses/SelectedPanel.vue": "9e0960806c4e866fbf1e263bb21c4891485842e4",
+  "app/composables/useCourseSelection.ts": "01868c2539fbd1466e1f07328ca63848aedb22a7",
+  "i18n/locales/en/courses.json": "18966aec8d1efa68c82f3fe8be83b2c362f4c050",
+  "i18n/locales/ja/courses.json": "f6b8a82e24bf996a34f3b775d1eced4365c4c4ca",
+  "server/api/me/courses.get.ts": "711e65b7e89638f23eaaad3a593425aa7ceafa6c",
+  "server/api/me/courses.put.ts": "9003462fdb1ebb207b49d4571a82f1b91dd47274",
+  "server/utils/selection-owner.ts": "878ca118c9b4c67d87ade20c887c9e48744557e5",
+  "shared/utils/course-selection.ts": "f2432e6827c634e2a356d0ab77d5a5098da7d8cd"
+ }
 }

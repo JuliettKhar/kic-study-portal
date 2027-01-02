@@ -1,21 +1,10 @@
 import type { CourseSelection } from '#shared/utils/course-selection'
 
-/**
- * `PUT /api/me/courses`: replaces the selection and returns what was stored (#61).
- * `x-selection-owner` names the student the page was opened for. A tab that one student left open
- * sends the cookies of the next one, and must not store its courses for them.
- */
+/** `PUT /api/me/courses`: replaces the selection and returns what was stored (#61). */
 export default defineEventHandler(async (event): Promise<CourseSelection[]> => {
-  const { user } = await requireUserSession(event)
-  if (getHeader(event, SELECTION_OWNER_HEADER) !== user.id) {
-    throw createError({
-      statusCode: 409,
-      statusMessage: 'Another account is signed in',
-      data: { code: ACCOUNT_CHANGED_CODE },
-    })
-  }
+  const ownerId = await requireSelectionOwner(event)
 
-  const stored = await readCourseSelection(event, user.id)
+  const stored = await readCourseSelection(event, ownerId)
   // A body that is not JSON is as invalid as a wrong one, and gets the same code.
   const body: unknown = await readBody(event).catch(() => null)
   const courses = parseSelection(body, getCourseCatalog(), stored)
@@ -27,7 +16,7 @@ export default defineEventHandler(async (event): Promise<CourseSelection[]> => {
     })
   }
 
-  await writeCourseSelection(event, user.id, courses)
+  await writeCourseSelection(event, ownerId, courses)
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
   return courses
 })

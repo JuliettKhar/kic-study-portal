@@ -60,7 +60,8 @@
       "empty": "No courses yet. Add them from the course catalog.",
       "loading": "Loading your courses...",
       "error": "Could not load your courses.",
-      "missing": "No longer in the course catalog, so it does not affect your schedule."
+      "missing": "No longer in the course catalog, so it does not affect your schedule.",
+      "chooseTrack": "Choose day or night to show this course in your schedule."
     },
     "catalog": {
       "title": "Add from the course catalog",

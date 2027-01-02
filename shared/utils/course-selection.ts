@@ -20,7 +20,7 @@ export const INVALID_SELECTION_CODE = 'courses_invalid_selection'
 /** `data.code` of the 409 answer when another student has signed in since the page was opened. */
 export const ACCOUNT_CHANGED_CODE = 'courses_account_changed'
 
-/** Request header of a save: the ID of the student whose courses the page shows. */
+/** Request header of `/api/me/courses`: the ID of the student the page was opened for. */
 export const SELECTION_OWNER_HEADER = 'x-selection-owner'
 
 export interface CourseTimetable {

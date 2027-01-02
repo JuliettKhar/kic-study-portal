@@ -23,6 +23,8 @@ function toFailure(code: string | undefined): SaveFailure {
 export function useCourseSelection() {
   const { $api } = useNuxtApp()
   const { user } = useUserSession()
+  /** Another student can sign in from a second tab; the server then refuses this page's requests. */
+  const getOwnerHeader = () => ({ [SELECTION_OWNER_HEADER]: user.value?.id ?? '' })
 
   const saved = ref<CourseSelection[]>([])
   const draft = ref<CourseSelection[]>([])
@@ -45,12 +47,14 @@ export function useCourseSelection() {
   async function load() {
     loadStatus.value = 'loading'
     try {
-      saved.value = await $api<CourseSelection[]>('/api/me/courses')
+      saved.value = await $api<CourseSelection[]>('/api/me/courses', { headers: getOwnerHeader() })
       draft.value = saved.value
       loadStatus.value = 'ready'
-    } catch {
+    } catch (error) {
       // Shown on the page with a retry button.
       loadStatus.value = 'error'
+      // Nothing is lost yet, so the page starts again for the student who is signed in now.
+      if (readErrorCode(error) === ACCOUNT_CHANGED_CODE) reloadNuxtApp()
     }
   }
   onMounted(load)
@@ -91,7 +95,7 @@ export function useCourseSelection() {
       await $api('/api/me/courses', {
         method: 'PUT',
         body: selection,
-        headers: { [SELECTION_OWNER_HEADER]: user.value?.id ?? '' },
+        headers: getOwnerHeader(),
         timeout: SAVE_TIMEOUT_MS,
       })
       // The draft can change while the request is on its way; only what was sent is saved.
