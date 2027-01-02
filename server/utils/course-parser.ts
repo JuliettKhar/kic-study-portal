@@ -39,6 +39,9 @@ const MOODLE_COURSE = /^https:\/\/moodle\.kic\.ac\.jp\/course\/view\.php\?id=\d+
 const DRIVE_ITEM =
   /^https:\/\/drive\.google\.com\/(file\/d|drive\/folders)\/[\w-]+(\/view)?(\?[\w=&]*)?$/
 
+/** Night classes (夜) start in this period or later, day classes (昼) before it. */
+const FIRST_NIGHT_PERIOD = 5
+
 type Fields = Record<string, unknown>
 
 function fail(path: string, expected: string): never {
@@ -105,13 +108,23 @@ function readWeekdays(value: unknown, path: string): Weekday[] {
   return ordered
 }
 
-function readPeriods(value: unknown, path: string, weekdays: Weekday[]): SchedulePeriods | null {
+function readPeriods(
+  value: unknown,
+  path: string,
+  weekdays: Weekday[],
+  isNight: boolean,
+): SchedulePeriods | null {
   if ((value === null) !== (weekdays.length === 0))
     fail(path, 'set exactly when there are weekdays')
   if (value === null) return null
 
   const fields = readFields(value, path, ['first', 'last'])
-  const first = readNumber(fields.first, `${path}.first`, 1, PERIODS.length)
+  const first = readNumber(
+    fields.first,
+    `${path}.first`,
+    isNight ? FIRST_NIGHT_PERIOD : 1,
+    isNight ? PERIODS.length : FIRST_NIGHT_PERIOD - 1,
+  )
   return { first, last: readNumber(fields.last, `${path}.last`, first, PERIODS.length) }
 }
 
@@ -153,8 +166,8 @@ function parseCourse(value: unknown, path: string): Course {
     term: readNullableText(fields.term, `${path}.term`, /^[春秋][1-3]期$/),
     weekdaysDay,
     weekdaysNight,
-    periodsDay: readPeriods(fields.periodsDay, `${path}.periodsDay`, weekdaysDay),
-    periodsNight: readPeriods(fields.periodsNight, `${path}.periodsNight`, weekdaysNight),
+    periodsDay: readPeriods(fields.periodsDay, `${path}.periodsDay`, weekdaysDay, false),
+    periodsNight: readPeriods(fields.periodsNight, `${path}.periodsNight`, weekdaysNight, true),
     sessions:
       fields.sessions === null ? null : readNumber(fields.sessions, `${path}.sessions`, 1, 99),
     notionUrl: readNullableText(fields.notionUrl, `${path}.notionUrl`, NOTION_PAGE),

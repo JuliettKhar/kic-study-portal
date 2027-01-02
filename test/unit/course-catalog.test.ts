@@ -63,7 +63,10 @@ test('invalid catalog data is refused with the name of the field', () => {
     [{ weekdaysDay: [] }, /periodsDay/],
     [{ weekdaysNight: ['fri'] }, /periodsNight/],
     [{ periodsDay: { first: 4, last: 3 } }, /periodsDay\.last/],
-    [{ periodsDay: { first: 7, last: 8 } }, /periodsDay\.last/],
+    [{ periodsDay: { first: 4, last: 8 } }, /periodsDay\.last/],
+    // Day and night swapped by mistake.
+    [{ periodsDay: { first: 6, last: 7 } }, /periodsDay\.first/],
+    [{ weekdaysNight: ['fri'], periodsNight: { first: 3, last: 4 } }, /periodsNight\.first/],
     [{ sessions: '15' }, /sessions/],
     [{ moodleUrl: 'javascript:alert(1)' }, /moodleUrl/],
     [{ notionUrl: 'https://rural-justice-1e7.notion.site/F10-Linux-aeee' }, /notionUrl/],
@@ -87,6 +90,10 @@ test('invalid catalog data is refused with the name of the field', () => {
   const { teacher: _teacher, ...incomplete } = course
   assert.throws(() => parseCourseCatalog([incomplete]), /teacher must be present/)
   assert.throws(() => parseCourseCatalog([course, { ...course, code: 'M43' }]), /1290 is repeated/)
+  assert.throws(
+    () => parseCourseCatalog([course, { ...course, syllabusNumber: '1291' }]),
+    /M42 is repeated/,
+  )
   assert.throws(
     () => parseCourseCatalog([course, { ...course, syllabusNumber: '1' }]),
     /courses\[1\]/,
