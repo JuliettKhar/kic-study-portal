@@ -115,7 +115,7 @@ export function useCourseSelection() {
     await running
   }
 
-  /** Another account has signed in: the changes can no longer be saved, so nothing is asked. */
+  /** Another account has signed in, or nobody is: the changes can no longer be saved, so nothing is asked. */
   const hasUnsavedChanges = computed(
     () => request.value === 'saving' || (isChanged.value && request.value !== 'otherAccount'),
   )
