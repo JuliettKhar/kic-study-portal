@@ -40,6 +40,9 @@
     "deadlines": {
       "title": "直近の締切",
       "today": "今日",
+      "count": "{n}件未提出 | {n}件未提出",
+      "submit": "提出画面へ",
+      "submitLabel": "提出画面へ: {title}（新しいタブ）",
       "notSubmitted": "未提出",
       "overdue": "締切超過",
       "opensClassroom": "Classroomで開く（新しいタブ）",

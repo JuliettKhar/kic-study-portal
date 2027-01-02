@@ -40,6 +40,9 @@
     "deadlines": {
       "title": "Upcoming Deadlines",
       "today": "Today",
+      "count": "{n} not submitted | {n} not submitted",
+      "submit": "Go to submission",
+      "submitLabel": "Go to submission: {title} (new tab)",
       "notSubmitted": "Not submitted",
       "overdue": "Overdue",
       "opensClassroom": "Opens Classroom in a new tab",

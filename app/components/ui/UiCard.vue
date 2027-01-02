@@ -6,13 +6,16 @@
   >
     <header v-if="title || $slots.actions" class="ui-card__header">
       <h2 v-if="title" :id="titleId" class="ui-card__title">
-        <Icon
-          v-if="icon"
-          :name="icon"
-          class="ui-card__icon"
-          :class="`ui-card__icon--${iconTone}`"
-          aria-hidden="true"
-        />
+        <!-- For an icon that differs between layouts; otherwise use the `icon` prop. -->
+        <slot name="icon">
+          <Icon
+            v-if="icon"
+            :name="icon"
+            class="ui-card__icon"
+            :class="`ui-card__icon--${iconTone}`"
+            aria-hidden="true"
+          />
+        </slot>
         {{ title }}
       </h2>
 

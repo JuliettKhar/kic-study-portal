@@ -3,8 +3,6 @@
     ref="panel"
     tabindex="-1"
     :title="$t('schedule.deadlines.title')"
-    icon="lucide:clipboard-clock"
-    icon-tone="tertiary"
     :status="status"
     :empty="deadlines.length === 0"
     :empty-text="
@@ -12,8 +10,33 @@
     "
     :error-text="errorText"
   >
+    <!-- The mockups have another icon below the desktop width; CSS shows one of the two. -->
+    <template #icon>
+      <Icon
+        name="lucide:clipboard-clock"
+        class="schedule-deadlines__panel-icon"
+        aria-hidden="true"
+      />
+      <span class="schedule-deadlines__panel-alert">
+        <Icon name="lucide:triangle-alert" aria-hidden="true" />
+      </span>
+    </template>
+    <!-- Without all the data the number would be wrong. -->
+    <template v-if="status === 'ready' && deadlines.length > 0 && !incomplete" #actions>
+      <span class="schedule-deadlines__count">
+        {{ $t('schedule.deadlines.count', deadlines.length) }}
+      </span>
+    </template>
+
     <ul :id="listId" class="schedule-deadlines">
-      <li v-for="item in visible" :key="item.id" class="schedule-deadlines__item">
+      <li
+        v-for="item in visible"
+        :key="item.id"
+        class="schedule-deadlines__item"
+        :class="{
+          'schedule-deadlines__item--urgent': item.isOverdue || item.date === today,
+        }"
+      >
         <UiBadge
           class="schedule-deadlines__date"
           :variant="item.date === today ? 'warning' : 'neutral'"
@@ -26,7 +49,7 @@
           <h3 class="schedule-deadlines__title">
             <a
               v-if="item.url"
-              class="schedule-deadlines__link"
+              class="schedule-deadlines__title-link"
               :href="item.url"
               target="_blank"
               rel="noopener noreferrer"
@@ -43,6 +66,15 @@
           <p class="schedule-deadlines__course">{{ item.course }}</p>
           <p class="schedule-deadlines__meta">
             <span class="schedule-deadlines__due">{{ formatDue(item) }}</span>
+            <UiBadge
+              v-if="item.date === today"
+              class="schedule-deadlines__today"
+              variant="warning"
+              shape="tag"
+              size="sm"
+            >
+              {{ $t('schedule.deadlines.today') }}
+            </UiBadge>
             <UiBadge variant="outline" shape="tag" size="sm">
               {{ $t('schedule.deadlines.notSubmitted') }}
             </UiBadge>
@@ -56,6 +88,18 @@
               {{ $t('schedule.deadlines.overdue') }}
             </UiBadge>
           </p>
+          <UiButton
+            v-if="item.url && item.id === nearestId"
+            class="schedule-deadlines__submit"
+            variant="danger-outline"
+            block
+            :href="item.url"
+            target="_blank"
+            rel="noopener noreferrer"
+            :aria-label="$t('schedule.deadlines.submitLabel', { title: item.title })"
+          >
+            {{ $t('schedule.deadlines.submit') }}
+          </UiButton>
         </div>
       </li>
     </ul>
@@ -145,6 +189,10 @@ const initial = computed(() => {
   const overdue = props.deadlines.filter(({ isOverdue }) => isOverdue).length
   return props.deadlines.slice(0, overdue + INITIAL_COUNT)
 })
+/** The next one to submit; only when all are overdue, the first of them. */
+const nearestId = computed(
+  () => (props.deadlines.find(({ isOverdue }) => !isOverdue) ?? props.deadlines[0])?.id,
+)
 const visible = computed(() => (isExpanded.value ? props.deadlines : initial.value))
 
 const errorText = computed(() => {
@@ -169,6 +217,8 @@ const formatDue = ({ date, time }: Deadline) =>
 </script>
 
 <style scoped lang="scss">
+@use '~/assets/styles/tokens/breakpoints' as bp;
+
 .schedule-deadlines {
   display: flex;
   flex-direction: column;
@@ -243,7 +293,35 @@ const formatDue = ({ date, time }: Deadline) =>
     }
   }
 
+  &__title-link {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+  }
+
+  &__panel-icon {
+    flex-shrink: 0;
+    color: var(--color-tertiary-container);
+  }
+
+  // Parts of the tablet and mobile mockups.
+  &__panel-alert,
+  &__count,
+  &__meta &__today,
+  &__text &__submit {
+    display: none;
+  }
+
   &__icon {
+    color: var(--color-primary);
     font-size: var(--font-size-body-xs);
     vertical-align: -0.125em;
   }
@@ -276,6 +354,106 @@ const formatDue = ({ date, time }: Deadline) =>
   &__incomplete {
     color: var(--color-on-surface);
     font-weight: 600;
+  }
+
+  // Tablet and mobile (Figma 303:473, 303:871): cards instead of rows.
+  @media (max-width: bp.$tablet - 0.02px) {
+    gap: 0.75rem;
+
+    &__panel-icon,
+    &__item &__date {
+      display: none;
+    }
+
+    &__panel-alert {
+      display: inline-flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      width: 1.75rem;
+      height: 1.75rem;
+      border-radius: var(--radius-lg);
+      background: color-mix(in srgb, var(--color-error) 8%, transparent);
+      color: var(--color-error-text);
+      font-size: 1rem;
+    }
+
+    &__count {
+      display: inline;
+      flex-shrink: 0;
+      color: var(--color-error-text);
+      font-family: var(--font-ui);
+      font-size: var(--font-size-body-xs);
+      font-weight: 600;
+    }
+
+    &__item,
+    &__item:not(:last-child) {
+      padding: 0.75rem;
+      border: 1px solid var(--color-surface-highest);
+      border-radius: var(--radius-xl);
+      background: var(--color-surface-subtle);
+    }
+
+    &__item--urgent,
+    &__item--urgent:not(:last-child) {
+      border-color: color-mix(in srgb, var(--color-error) 20%, transparent);
+      background: color-mix(in srgb, var(--color-error) 5%, transparent);
+    }
+
+    &__text {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+    }
+
+    &__title {
+      font-weight: 700;
+    }
+
+    &__course {
+      font-size: var(--font-size-body-xs);
+      line-height: 1rem;
+    }
+
+    // Badges on the left and the due time on the right, above the title.
+    &__meta {
+      order: -1;
+      margin: 0 0 var(--space-sm);
+    }
+
+    &__due {
+      order: 1;
+      margin-left: auto;
+      font-size: var(--font-size-body-xs);
+    }
+
+    &__item--urgent &__due {
+      color: var(--color-error-text);
+      font-weight: 700;
+    }
+
+    &__meta &__today {
+      display: inline-flex;
+    }
+  }
+
+  @media (max-width: bp.$mobile - 0.02px) {
+    &__panel-alert {
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: var(--radius-full);
+      font-size: 0.875rem;
+    }
+
+    &__text &__submit {
+      display: flex;
+      margin-top: 0.625rem;
+      background: var(--color-surface-lowest);
+      // The button's default red is too light for small text (#68).
+      color: var(--color-error-text);
+      font-size: var(--font-size-body-xs);
+    }
   }
 }
 </style>

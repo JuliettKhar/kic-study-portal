@@ -6,6 +6,9 @@
     :icon-tone="iconTone"
     :aria-busy="status === 'loading'"
   >
+    <template v-if="$slots.icon" #icon>
+      <slot name="icon" />
+    </template>
     <template v-if="$slots.actions" #actions>
       <slot name="actions" />
     </template>
