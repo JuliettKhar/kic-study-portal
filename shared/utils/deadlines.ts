@@ -37,3 +37,8 @@ export function updateDeadlines(deadlines: readonly Deadline[], now: number): De
     .filter(({ dueAt }) => isDeadlineCurrent(dueAt, now))
     .map((item) => ({ ...item, isOverdue: Date.parse(item.dueAt) <= now }))
 }
+
+/** The next one to submit, from an ordered list; only when all are overdue, the first of them. */
+export function findNextDeadline(deadlines: readonly Deadline[]): Deadline | undefined {
+  return deadlines.find(({ isOverdue }) => !isOverdue) ?? deadlines[0]
+}

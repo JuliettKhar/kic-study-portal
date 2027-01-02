@@ -58,6 +58,7 @@
               <Icon
                 name="lucide:external-link"
                 class="schedule-deadlines__icon"
+                role="img"
                 :aria-label="$t('schedule.deadlines.opensClassroom')"
               />
             </a>
@@ -66,8 +67,9 @@
           <p class="schedule-deadlines__course">{{ item.course }}</p>
           <p class="schedule-deadlines__meta">
             <span class="schedule-deadlines__due">{{ formatDue(item) }}</span>
+            <!-- "Overdue" says more, and with both the due time does not fit on the line. -->
             <UiBadge
-              v-if="item.date === today"
+              v-if="item.date === today && !item.isOverdue"
               class="schedule-deadlines__today"
               variant="warning"
               shape="tag"
@@ -189,10 +191,7 @@ const initial = computed(() => {
   const overdue = props.deadlines.filter(({ isOverdue }) => isOverdue).length
   return props.deadlines.slice(0, overdue + INITIAL_COUNT)
 })
-/** The next one to submit; only when all are overdue, the first of them. */
-const nearestId = computed(
-  () => (props.deadlines.find(({ isOverdue }) => !isOverdue) ?? props.deadlines[0])?.id,
-)
+const nearestId = computed(() => findNextDeadline(props.deadlines)?.id)
 const visible = computed(() => (isExpanded.value ? props.deadlines : initial.value))
 
 const errorText = computed(() => {
@@ -271,6 +270,11 @@ const formatDue = ({ date, time }: Deadline) =>
     align-items: center;
     gap: var(--space-xs) var(--space-sm);
     margin: var(--space-xs) 0 0;
+  }
+
+  // Enlarged text wraps inside a badge instead of leaving the column.
+  & &__meta > * {
+    white-space: normal;
   }
 
   &__due {
@@ -416,9 +420,11 @@ const formatDue = ({ date, time }: Deadline) =>
       line-height: 1rem;
     }
 
-    // Badges on the left and the due time on the right, above the title.
+    // Badges on the left and the due time on the right, above the title. In the document the title
+    // stays first, so that screen readers can go from heading to heading.
     &__meta {
       order: -1;
+      column-gap: var(--space-xs);
       margin: 0 0 var(--space-sm);
     }
 

@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { summarizeDays } from '../../app/utils/schedule.ts'
 import { mapDeadlines, toClassroomUrl } from '../../server/utils/deadline-mapper.ts'
 import { readStudentDeadlines } from '../../server/utils/student-deadlines.ts'
-import { updateDeadlines } from '../../shared/utils/deadlines.ts'
+import { findNextDeadline, updateDeadlines } from '../../shared/utils/deadlines.ts'
 
 const NOW = Date.parse('2027-01-10T03:00:00Z')
 const DAY = 24 * 60 * 60 * 1000
@@ -116,6 +116,21 @@ test('an open page marks a deadline when it passes and drops it after 7 days', (
   assert.deepEqual(overdueAt(dueAt), [true])
   assert.deepEqual(overdueAt(dueAt + 7 * DAY), [true])
   assert.deepEqual(overdueAt(dueAt + 7 * DAY + 1), [])
+})
+
+test('the next deadline is the first one ahead, and moves on when it passes', () => {
+  const works = ['2027-01-09T03:00:00Z', '2027-01-10T04:00:00Z', '2027-01-11T03:00:00Z']
+  const { deadlines } = map(
+    works.map((iso, index) => work(String(index), due(iso))),
+    works.map((_, index) => submission(String(index), 'NEW')),
+  )
+  const nextAt = (iso: string) =>
+    findNextDeadline(updateDeadlines(deadlines, Date.parse(iso)))?.title
+  assert.equal(nextAt('2027-01-10T03:00:00Z'), 'Task 1')
+  assert.equal(nextAt('2027-01-10T04:00:00Z'), 'Task 2')
+  // All overdue: the oldest one.
+  assert.equal(nextAt('2027-01-12T03:00:00Z'), 'Task 0')
+  assert.equal(findNextDeadline([]), undefined)
 })
 
 test('only links to Classroom are passed on, and the work is shown without them', () => {
