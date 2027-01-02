@@ -1,0 +1,118 @@
+/**
+ * Classes of the courses the student selected: the shared KIC calendar decides when and where
+ * they take place, other calendars add only the meeting link (#52, ADR-0005).
+ */
+import { getOnlyTrack } from '../../shared/utils/course-selection.ts'
+import type { CourseSelection, CourseTrack } from '../../shared/utils/course-selection.ts'
+import type { Course } from '../../shared/utils/courses.ts'
+import type { ClassCandidate } from './schedule-mapper.ts'
+
+/** A selected course with what the catalog knows about it. */
+export interface SelectedCourse {
+  syllabusNumber: string
+  code: string | null
+  /** `null` shows every class: a course with one track can have single classes at other times. */
+  track: CourseTrack | null
+  /** The catalog knows days for the course, so its classes are expected in the shared calendar. */
+  hasTimetable: boolean
+}
+
+/** Night classes start with period 5; the school calendar of 2026 has no exception. */
+const NIGHT_START = '16:50'
+
+/** A course that is no longer in the catalog is left out, so it counts as not selected. */
+export function toSelectedCourses(
+  selection: readonly CourseSelection[],
+  catalog: readonly Course[],
+): SelectedCourse[] {
+  return selection.flatMap(({ syllabusNumber, track }) => {
+    const course = catalog.find((item) => item.syllabusNumber === syllabusNumber)
+    if (!course) return []
+
+    const onlyTrack = getOnlyTrack(course)
+    return [
+      {
+        syllabusNumber,
+        code: course.code,
+        track: onlyTrack === undefined ? track : null,
+        hasTimetable: onlyTrack !== null,
+      },
+    ]
+  })
+}
+
+function getTrack({ item }: ClassCandidate): CourseTrack {
+  return item.startTime >= NIGHT_START ? 'night' : 'day'
+}
+
+function hasBothTracks(classes: ClassCandidate[]): boolean {
+  return new Set(classes.map(getTrack)).size > 1
+}
+
+/** The syllabus number may be missing in a student's own event; the code then identifies it. */
+function isOfCourse(candidate: ClassCandidate, course: SelectedCourse): boolean {
+  return candidate.syllabusNumber
+    ? candidate.syllabusNumber === course.syllabusNumber
+    : candidate.courseCode === course.code
+}
+
+/** Adds the links of the student's events of the same course and day to a shared class. */
+function addLinks(
+  session: ClassCandidate,
+  sharedOfCourse: ClassCandidate[],
+  ownOfCourse: ClassCandidate[],
+): ClassCandidate {
+  const isSameDay = ({ item }: ClassCandidate) => item.date === session.item.date
+  const ownOfDay = ownOfCourse.filter(isSameDay)
+  // With day and night classes on one day, a link may belong to the other one. Otherwise the
+  // time does not matter: the copy of a moved class still has the old one.
+  const mayBeOther = hasBothTracks(sharedOfCourse.filter(isSameDay)) || hasBothTracks(ownOfDay)
+  const matches = ownOfDay
+    .filter((own) => !mayBeOther || getTrack(own) === getTrack(session))
+    .sort(
+      (a, b) =>
+        Number(b.item.startTime === session.item.startTime) -
+        Number(a.item.startTime === session.item.startTime),
+    )
+
+  return {
+    ...session,
+    item: {
+      ...session.item,
+      meetingUrl:
+        matches.find(({ item }) => item.meetingUrl)?.item.meetingUrl ?? session.item.meetingUrl,
+      // Where the student can add a link that is still missing.
+      eventUrl: matches.find(({ item }) => item.eventUrl)?.item.eventUrl,
+    },
+  }
+}
+
+/**
+ * Combines the classes of the student's calendars with those of the shared one, which holds every
+ * course and therefore only ever passes through the filter here. Call it only when the shared
+ * calendar was read: without it, nothing may be concluded from a missing class.
+ */
+export function applySelection(
+  own: ClassCandidate[],
+  shared: ClassCandidate[],
+  selected: readonly SelectedCourse[],
+): ClassCandidate[] {
+  let others = own
+  const classes: ClassCandidate[] = []
+
+  for (const course of selected) {
+    const sharedOfCourse = shared.filter((item) => item.syllabusNumber === course.syllabusNumber)
+    // The school does not publish classes of such a course, so the student's events are all there is.
+    if (!course.hasTimetable && sharedOfCourse.length === 0) continue
+
+    const ownOfCourse = others.filter((item) => isOfCourse(item, course))
+    others = others.filter((item) => !isOfCourse(item, course))
+    classes.push(
+      ...sharedOfCourse
+        .filter((item) => !course.track || getTrack(item) === course.track)
+        .map((item) => addLinks(item, sharedOfCourse, ownOfCourse)),
+    )
+  }
+
+  return [...others, ...classes]
+}

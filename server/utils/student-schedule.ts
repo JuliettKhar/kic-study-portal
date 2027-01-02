@@ -1,11 +1,14 @@
 /**
- * Reads the student's schedule from their own Google calendars (ADR-0005).
+ * Reads the student's schedule from their own Google calendars and, for the courses they
+ * selected, from the shared KIC calendar (ADR-0005).
  * The Google call is a parameter, so the unit tests run this file without Nitro or a network.
  */
 import type { ScheduleResponse } from '../../shared/utils/schedule.ts'
 import { addDays } from '../../shared/utils/schedule.ts'
 import { mapEvents, mergeClasses, readPage, toStudentCalendars } from './schedule-mapper.ts'
 import type { DateRange, StudentCalendar } from './schedule-mapper.ts'
+import { applySelection } from './selected-classes.ts'
+import type { SelectedCourse } from './selected-classes.ts'
 
 type Query = Record<string, string | number | boolean | undefined>
 export type FetchGoogle = (url: string, options: { query: Query }) => Promise<unknown>
@@ -62,15 +65,15 @@ function isSessionLost(error: unknown): boolean {
   )
 }
 
-/**
- * Classes from every calendar of the student except the shared KIC one. A calendar that fails
- * is reported as `incomplete`; the call fails only when no calendar could be read.
- */
-export async function readStudentSchedule(
+async function readCalendar(fetchGoogle: FetchGoogle, calendar: StudentCalendar, range: DateRange) {
+  return mapEvents(await fetchEvents(fetchGoogle, calendar, range), calendar, range)
+}
+
+async function readOwnCalendars(
   fetchGoogle: FetchGoogle,
   range: DateRange,
   sharedCalendarId: string,
-): Promise<ScheduleResponse> {
+) {
   const list = await fetchAll(
     fetchGoogle,
     `${CALENDAR_API}/users/me/calendarList`,
@@ -80,23 +83,51 @@ export async function readStudentSchedule(
       fields: 'kind,nextPageToken,items(id,accessRole,primary)',
     },
   )
-  const calendars = toStudentCalendars(list, sharedCalendarId)
 
-  const results = await Promise.allSettled(
-    calendars.map(async (calendar) =>
-      mapEvents(await fetchEvents(fetchGoogle, calendar, range), calendar, range),
+  return Promise.allSettled(
+    toStudentCalendars(list, sharedCalendarId).map((calendar) =>
+      readCalendar(fetchGoogle, calendar, range),
     ),
   )
+}
+
+/**
+ * Classes from the student's calendars, and those of the selected courses from the shared KIC
+ * one, which is not read without a selection. A calendar that fails is reported as `incomplete`;
+ * the call fails only when no calendar could be read.
+ */
+export async function readStudentSchedule(
+  fetchGoogle: FetchGoogle,
+  range: DateRange,
+  sharedCalendarId: string,
+  selected: readonly SelectedCourse[] = [],
+): Promise<ScheduleResponse> {
+  // Not the student's: no links to edit its events, and only its classes are taken.
+  const sharedCalendar = { id: sharedCalendarId, isPrimary: false, isEditable: false }
+  const [own, sharedResults] = await Promise.all([
+    readOwnCalendars(fetchGoogle, range, sharedCalendarId),
+    Promise.allSettled(
+      (selected.length > 0 ? [sharedCalendar] : []).map((calendar) =>
+        readCalendar(fetchGoogle, calendar, range),
+      ),
+    ),
+  ])
+
+  const results = [...own, ...sharedResults]
   const failures = results.filter((result) => result.status === 'rejected')
   const lost = failures.find((failure) => isSessionLost(failure.reason))
 
   if (lost) throw lost.reason
   if (failures[0] && failures.length === results.length) throw failures[0].reason
 
-  const loaded = results.filter((result) => result.status === 'fulfilled')
+  const loaded = own.filter((result) => result.status === 'fulfilled')
+  const ownClasses = loaded.flatMap((result) => result.value.classes)
+  const [shared] = sharedResults.filter((result) => result.status === 'fulfilled')
 
   return {
-    classes: mergeClasses(loaded.flatMap((result) => result.value.classes)),
+    classes: mergeClasses(
+      shared ? applySelection(ownClasses, shared.value.classes, selected) : ownClasses,
+    ),
     dayEvents: loaded.flatMap((result) => result.value.dayEvents),
     incomplete: failures.length > 0,
   }

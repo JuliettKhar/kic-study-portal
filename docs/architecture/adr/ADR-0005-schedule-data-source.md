@@ -6,20 +6,34 @@ Accepted
 
 ## Context
 
-The Class Schedule page needs to know which classes are the student's (#52). The shared KIC calendar holds the classes of every course. Courses live partly in Classroom and partly in Moodle, Moodle has no confirmed API access, and the portal has no database to store a course selection yet.
+The Class Schedule page needs to know which classes are the student's (#52). The shared KIC calendar holds the classes of every course. Courses live partly in Classroom and partly in Moodle, and Moodle has no confirmed API access.
 
 Options considered:
 
 - **Show the shared KIC calendar.** Always up to date, but shows every course to everyone.
 - **Filter it by Classroom enrolment.** Not possible: courses that are only on Moodle would be missing.
-- **Filter it by courses the student selects.** Needs storage for the selection (#57, #61).
+- **Filter it by courses the student selects.** Needs storage for the selection, which came later (#57, #61, ADR-0007).
 - **Read the student's own calendars.** Works now with the `calendar.readonly` scope granted at sign-in.
 
 ## Decision
 
-Classes come from the student's own Google calendars: classes copied from the KIC calendar, and teachers' calendars the student subscribes to. `GET /api/schedule` reads them with the student's token.
+`GET /api/schedule` combines two sources, both read with the student's token:
 
-- **The shared KIC calendar is never read for classes**, even when the student subscribes to it. It is recognised by `runtimeConfig.public.classCalendarId`; with an empty ID the endpoint fails instead of showing every course.
+- **Courses selected in My courses come from the shared KIC calendar.**
+- **All other classes come from the student's own Google calendars:** classes copied from the KIC calendar, and teachers' calendars the student subscribes to.
+
+### Selected courses
+
+- **The shared calendar decides date, time, room and delivery.** Copies do not receive later changes, so they would show a moved class at its old time. Events of the same course in other calendars are not shown; they add only the meeting link, and the link to open the student's own copy when a meeting link is still missing.
+- **Day (昼) or night (夜) follows from the start time**, and only for a course that has both in the catalog: from 16:50 it is a night class. A course with one track shows every class, because F30 and G41 also have single evening classes.
+- **A link is matched by course and JST day**, not by time, so the copy of a moved class still gives its link. The course is recognised by its code when the student's event has no syllabus number. When there are day and night classes on that day, only a link of the same track is taken.
+- **Exception: courses without days in the catalog.** The school publishes no classes for some courses (in 2026: G91, S51, 特定課題研究A and B). When the shared calendar was read and has no class of such a course in the requested range, the student's own events are shown. A course with days has no exception: a class missing from the shared calendar is not shown, even if the student has a copy.
+- **When the shared calendar fails, nothing is concluded from it.** Selected courses are shown from the student's own calendars, and the answer is `incomplete`. This also applies to the exception above.
+- **A selected course that is no longer in the catalog counts as not selected.**
+
+### General rules
+
+- **The shared KIC calendar is never shown unfiltered.** It is not read without a selection, and it is skipped among the student's calendars even when they subscribe to it. It is recognised by `runtimeConfig.public.classCalendarId`; with an empty ID the endpoint fails instead of showing every course.
 - **A class is an event whose title has the KIC format** (`1290 M42: course / teacher`). The syllabus number may be missing, as in `M42: course`, but only in a calendar the student can edit. Other events are returned only from the primary calendar, so a teacher's private events do not show up.
 - **The same class in two calendars is returned once**, matched by course code and start time. Two different syllabus numbers are two classes. The copy with a meeting link wins.
 - **A failing calendar does not fail the response.** It is marked `incomplete`, and the page says that classes may be missing.
@@ -28,6 +42,7 @@ Classes come from the student's own Google calendars: classes copied from the KI
 
 ## Consequences
 
-- The student has to copy their classes once; until then the page is empty and explains how.
-- Copied events do not receive later changes of time, room or cancellation. Adding selected courses from the shared calendar would fix that; its rules are still open in #52.
+- The student has to select their courses or copy their classes once; until then the page is empty and explains how.
+- Copied events of courses that are not selected do not receive later changes of time, room or cancellation.
+- A day class that is moved to the evening, for a course with both tracks, is shown to the night students and not to the day ones: the calendar names no track.
 - Exams need the course catalog (#58), deadlines the coursework endpoint (#18).

@@ -29,7 +29,7 @@ function fakeGoogle(calendars: unknown[], events: Record<string, unknown[] | Err
   return { fetchGoogle, requested }
 }
 
-test('the shared KIC calendar is never read, even when the student subscribes to it', async () => {
+test('without a selection the shared KIC calendar is not read, even when subscribed to', async () => {
   const { fetchGoogle, requested } = fakeGoogle(
     [
       { id: 'me', primary: true, accessRole: 'owner' },

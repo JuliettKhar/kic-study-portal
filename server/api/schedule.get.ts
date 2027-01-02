@@ -1,9 +1,11 @@
 import type { ScheduleResponse } from '#shared/utils/schedule'
+import { toSelectedCourses } from '../utils/selected-classes'
 import { readStudentSchedule } from '../utils/student-schedule'
 
 /** `GET /api/schedule?from=YYYY-MM-DD&to=YYYY-MM-DD`: the student's classes, JST days (#52). */
 export default defineEventHandler(async (event): Promise<ScheduleResponse> => {
   await requireGoogleScope(event, GoogleScope.Calendar)
+  const { user } = await requireUserSession(event)
 
   const { from, to } = getQuery(event)
   if (
@@ -25,6 +27,7 @@ export default defineEventHandler(async (event): Promise<ScheduleResponse> => {
     throw createError({ statusCode: 500, statusMessage: 'Class calendar is not configured' })
   }
 
+  const selection = await readCourseSelection(event, user.id)
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
 
   try {
@@ -32,6 +35,7 @@ export default defineEventHandler(async (event): Promise<ScheduleResponse> => {
       (url, options) => googleFetch(event, url, options),
       { from, to },
       classCalendarId,
+      toSelectedCourses(selection, getCourseCatalog()),
     )
   } catch (e) {
     // Errors from `googleFetch` already carry a code for the client.

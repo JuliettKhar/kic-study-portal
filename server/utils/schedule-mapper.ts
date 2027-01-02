@@ -34,6 +34,7 @@ export interface DateRange {
 export interface ClassCandidate {
   /** Course code, day and start time. */
   key: string
+  courseCode: string
   /** Tells apart two groups of one course at the same time; may be missing in a student's event. */
   syllabusNumber?: string
   item: ScheduleClass
@@ -78,8 +79,8 @@ export function readPage(
 }
 
 /**
- * The calendars classes are read from. The shared KIC calendar holds every course, so it is
- * never one of them, even when the student subscribes to it.
+ * The student's own calendars. The shared KIC calendar holds every course, so it is never one of
+ * them, even when the student subscribes to it; it is read only for the selected courses.
  */
 export function toStudentCalendars(items: unknown[], sharedCalendarId: string): StudentCalendar[] {
   const calendars: StudentCalendar[] = []
@@ -251,6 +252,7 @@ function toClass(event: unknown, calendar: StudentCalendar): ClassCandidate | nu
 
   return {
     key: `${course.courseCode}-${session}`,
+    courseCode: course.courseCode,
     syllabusNumber: course.syllabusNumber,
     item: {
       id: `${course.syllabusNumber ?? course.courseCode}-${session}`,
