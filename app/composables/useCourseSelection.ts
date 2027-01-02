@@ -3,10 +3,18 @@
  * `unavailable` the saved selection is not known, so nothing can be changed or saved.
  */
 export type CourseSelectionStatus =
-  'loading' | 'unavailable' | 'unchanged' | 'changed' | 'saving' | 'saved' | 'error' | 'rejected'
+  'loading' | 'unavailable' | 'unchanged' | 'changed' | 'saving' | 'saved' | SaveFailure
+
+/** `rejected`: a course cannot be saved. `otherAccount`: another student has signed in since. */
+type SaveFailure = 'error' | 'rejected' | 'otherAccount'
 
 /** A save that hangs must end, because leaving the page waits for it. */
 const SAVE_TIMEOUT_MS = 10_000
+
+function toFailure(code: string | undefined): SaveFailure {
+  if (code === INVALID_SELECTION_CODE) return 'rejected'
+  return code === ACCOUNT_CHANGED_CODE ? 'otherAccount' : 'error'
+}
 
 /**
  * The courses the student takes: a draft to edit, and the last saved version of it. The only
@@ -14,11 +22,12 @@ const SAVE_TIMEOUT_MS = 10_000
  */
 export function useCourseSelection() {
   const { $api } = useNuxtApp()
+  const { user } = useUserSession()
 
   const saved = ref<CourseSelection[]>([])
   const draft = ref<CourseSelection[]>([])
   const loadStatus = ref<'loading' | 'error' | 'ready'>('loading')
-  const request = ref<'idle' | 'saving' | 'saved' | 'error' | 'rejected'>('idle')
+  const request = ref<'idle' | 'saving' | 'saved' | SaveFailure>('idle')
   /** The save on its way; whether it succeeded. */
   let running: Promise<boolean> | undefined
 
@@ -29,7 +38,7 @@ export function useCourseSelection() {
     if (loadStatus.value === 'error') return 'unavailable'
     if (request.value === 'saving') return 'saving'
     if (!isChanged.value) return request.value === 'saved' ? 'saved' : 'unchanged'
-    return request.value === 'error' || request.value === 'rejected' ? request.value : 'changed'
+    return request.value === 'idle' || request.value === 'saved' ? 'changed' : request.value
   })
 
   // Not `useAsyncData`: its cache could show the selection of an earlier visit as the saved one.
@@ -79,14 +88,19 @@ export function useCourseSelection() {
   async function store(selection: CourseSelection[]): Promise<boolean> {
     request.value = 'saving'
     try {
-      await $api('/api/me/courses', { method: 'PUT', body: selection, timeout: SAVE_TIMEOUT_MS })
+      await $api('/api/me/courses', {
+        method: 'PUT',
+        body: selection,
+        headers: { [SELECTION_OWNER_HEADER]: user.value?.id ?? '' },
+        timeout: SAVE_TIMEOUT_MS,
+      })
       // The draft can change while the request is on its way; only what was sent is saved.
       saved.value = selection
       request.value = 'saved'
       return true
     } catch (error) {
       // Shown in the save bar; the draft is kept, so the student can try again.
-      request.value = readErrorCode(error) === INVALID_SELECTION_CODE ? 'rejected' : 'error'
+      request.value = toFailure(readErrorCode(error))
       return false
     }
   }
@@ -98,7 +112,8 @@ export function useCourseSelection() {
     await running
   }
 
-  // The schedule must not load before the new selection is stored. Sign-in is let through: a lost
+  // The schedule must not load before the new selection is stored. After a failed save the student
+  // stays here, because leaving would lose both the message and the draft. Sign-in is let through: a lost
   // session redirects there from inside the request, which would otherwise wait for itself.
   onBeforeRouteLeave(async (to) => {
     if (request.value !== 'saving' || to.path === '/login') return

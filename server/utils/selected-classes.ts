@@ -20,7 +20,10 @@ export interface SelectedCourse {
 /** Night classes start with period 5; the school calendar of 2026 has no exception. */
 const NIGHT_START = '16:50'
 
-/** A course that is no longer in the catalog is left out, so it counts as not selected. */
+/**
+ * Left out, so that they count as not selected: a course that is no longer in the catalog, and one
+ * that got both tracks after it was saved without any, until the student chooses.
+ */
 export function toSelectedCourses(
   selection: readonly CourseSelection[],
   catalog: readonly Course[],
@@ -30,6 +33,8 @@ export function toSelectedCourses(
     if (!course) return []
 
     const onlyTrack = getOnlyTrack(course)
+    if (onlyTrack === undefined && track === null) return []
+
     return [
       {
         syllabusNumber,

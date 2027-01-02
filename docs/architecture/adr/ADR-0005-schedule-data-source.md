@@ -27,9 +27,9 @@ Options considered:
 - **The shared calendar decides date, time, room and delivery.** Copies do not receive later changes, so they would show a moved class at its old time. Events of the same course in other calendars are not shown; they add only the meeting link, and the link to open the student's own copy when a meeting link is still missing.
 - **Day (昼) or night (夜) follows from the start time**, and only for a course that has both in the catalog: from 16:50 it is a night class. A course with one track shows every class, because F30 and G41 also have single evening classes.
 - **A link is matched by course and JST day**, not by time, so the copy of a moved class still gives its link. The course is recognised by its code when the student's event has no syllabus number. When there are day and night classes on that day, only a link of the same track is taken.
-- **Exception: courses without days in the catalog.** The school publishes no classes for some courses (in 2026: G91, S51, 特定課題研究A and B). When the shared calendar was read and has no class of such a course in the requested range, the student's own events are shown. A course with days has no exception: a class missing from the shared calendar is not shown, even if the student has a copy.
+- **Exception: courses without days in the catalog.** The school publishes no classes for some courses (in 2026: G91, S51, 特定課題研究A and B). When the shared calendar was read and has no class of such a course in the requested range, the student's own events are shown. 特定課題研究A and B have no course code, so their events do not have the class title format and appear as events of the day, selected or not. A course with days has no exception: a class missing from the shared calendar is not shown, even if the student has a copy.
 - **When the shared calendar fails, nothing is concluded from it.** Selected courses are shown from the student's own calendars, and the answer is `incomplete`. This also applies to the exception above.
-- **A selected course that is no longer in the catalog counts as not selected.**
+- **A selected course that is no longer in the catalog counts as not selected.** So does one saved without a track that has both tracks now, until the student chooses one.
 
 ### General rules
 

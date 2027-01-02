@@ -50,7 +50,8 @@
         "saving": "Saving...",
         "saved": "Saved",
         "error": "Could not save the changes. Please try again.",
-        "rejected": "One of these courses can no longer be saved. Reload the page and choose again."
+        "rejected": "One of these courses can no longer be saved. Reload the page and choose again.",
+        "otherAccount": "Another account has signed in, so nothing was saved. Reload the page."
       }
     },
     "selected": {

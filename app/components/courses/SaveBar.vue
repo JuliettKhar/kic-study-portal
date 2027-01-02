@@ -76,6 +76,7 @@ const canSave = computed(() => ['changed', 'error', 'rejected'].includes(props.s
 
     &--error,
     &--rejected,
+    &--otherAccount,
     &--unavailable {
       color: var(--color-error-text);
     }

@@ -191,6 +191,11 @@ test('the catalog decides on tracks, and a course it no longer has is not select
   assert.deepEqual(selected, [M42_NIGHT, NO_DAYS])
 })
 
+test('a course that got both tracks after it was saved waits for a choice', () => {
+  const stored = [{ syllabusNumber: '1290', track: null }]
+  assert.deepEqual(toSelectedCourses(stored, getCourseCatalog()), [])
+})
+
 // Rule 8
 
 test('a link is matched by course code and day, also without number or after a move', async () => {
