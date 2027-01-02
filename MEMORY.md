@@ -6,10 +6,10 @@ Keep only context that is still true. Remove outdated notes instead of collectin
 
 ## Current State
 
-- The Nuxt portal has Google Workspace sign-in, a protected dashboard and a class schedule page. The schedule reads classes from the student's own Google calendars; its deadline and exam panels are not connected yet. The dashboard uses sample data and placeholder cards. The schedule page is designed for desktop only so far.
+- The Nuxt portal has Google Workspace sign-in, a protected dashboard, a class schedule page and a page to choose courses (`/settings/courses`). The schedule reads classes from the student's own Google calendars; its deadline and exam panels are not connected yet. The dashboard uses sample data and placeholder cards. The course choice is kept in the page only until #61 and #62 add storage. The schedule page follows its tablet and mobile mockups except for what has no data source: week number, semester, exam period, and the quick links row that waits for #9.
 - The Google API client supports scope checks and token refresh. Classroom data is planned for student-facing features.
 - Moodle integration and PostgreSQL persistence are planned. Moodle Web Services access remains unconfirmed: do not assume API access exists.
-- The course catalog API serves a JSON file from the repository; no page uses it yet. Grading, exam sessions and guest teachers are in the model but not filled in. Days and periods were checked against the class calendar of academic year 2026. G91 and S51 have none, because they are not in it. Moodle links are still those of 2025, and the teachers of F60 and M21 are deliberately kept as in Notion, although the calendar names 平石（石野）.
+- The course catalog API serves a JSON file from the repository. Grading, exam sessions and guest teachers are in the model but not filled in. Days and periods were checked against the class calendar of academic year 2026. G91 and S51 have none, because they are not in it. Moodle links are still those of 2025, and the teachers of F60 and M21 are deliberately kept as in Notion, although the calendar names 平石（石野）.
 - Unit tests in `test/unit/` cover the schedule mapping and the course catalog and run in Node's built-in test runner; there are no component or browser tests. Test files are not type-checked, because `@types/node` is not installed. [CI](.github/workflows/ci.yml) runs lint, formatting, type checking, unit tests, and the production build.
 
 ## Constraints and Open Questions
