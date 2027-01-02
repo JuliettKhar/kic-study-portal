@@ -2,7 +2,7 @@ import type { H3Event } from 'h3'
 
 /**
  * The signed-in student's ID, if the page was opened for them. A tab that one student left open
- * sends the cookies of the next one: it must neither load their courses nor store its own for them.
+ * sends the cookies of the next one: it must neither load their data nor store its own for them.
  */
 export async function requireSelectionOwner(event: H3Event): Promise<string> {
   const { user } = await requireUserSession(event)

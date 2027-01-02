@@ -3,6 +3,7 @@ import { readStudentDeadlines } from '../utils/student-deadlines'
 
 /** `GET /api/deadlines`: the student's unsubmitted Google Classroom assignments (#18). */
 export default defineEventHandler(async (event): Promise<DeadlinesResponse> => {
+  await requireSelectionOwner(event)
   await requireGoogleScope(event, GoogleScope.ClassroomCourses)
   await requireGoogleScope(event, GoogleScope.ClassroomCourseWork)
   await requireGoogleScope(event, GoogleScope.ClassroomSubmissions)

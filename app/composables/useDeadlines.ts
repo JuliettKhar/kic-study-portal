@@ -11,6 +11,7 @@ const CLOCK_MS = 10_000
  */
 export function useDeadlines() {
   const { $api } = useNuxtApp()
+  const getOwnerHeader = useOwnerHeader()
 
   const response = shallowRef<DeadlinesResponse>()
   const errorCode = ref<string>()
@@ -26,9 +27,13 @@ export function useDeadlines() {
     isLoading.value = true
     startedAt = Date.now()
     try {
-      response.value = await $api<DeadlinesResponse>('/api/deadlines')
+      response.value = await $api<DeadlinesResponse>('/api/deadlines', {
+        headers: getOwnerHeader(),
+      })
     } catch (error) {
       errorCode.value = readErrorCode(error)
+      // The page starts again for the student who is signed in now.
+      if (errorCode.value === ACCOUNT_CHANGED_CODE) reloadNuxtApp()
     } finally {
       now.value = Date.now()
       isLoading.value = false

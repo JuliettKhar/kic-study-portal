@@ -19,6 +19,7 @@ export function createScheduleCache(): ScheduleCache {
  */
 export function useSchedule(month: MaybeRefOrGetter<string>, cache: ScheduleCache) {
   const { $api } = useNuxtApp()
+  const getOwnerHeader = useOwnerHeader()
   // A computed string changes only with the month: choosing another day must not reload it.
   const current = computed(() => toValue(month))
 
@@ -29,10 +30,16 @@ export function useSchedule(month: MaybeRefOrGetter<string>, cache: ScheduleCach
     const from = `${requested}-01`
     const request = $api<ScheduleResponse>('/api/schedule', {
       query: { from, to: addDays(addMonths(from, 1), -1) },
+      headers: getOwnerHeader(),
     })
       .then((response) => {
         cache.months.set(requested, response)
         return response
+      })
+      .catch((error) => {
+        // The page starts again for the student who is signed in now.
+        if (readErrorCode(error) === ACCOUNT_CHANGED_CODE) reloadNuxtApp()
+        throw error
       })
       .finally(() => cache.requests.delete(requested))
     cache.requests.set(requested, request)

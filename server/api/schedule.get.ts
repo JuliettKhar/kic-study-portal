@@ -4,8 +4,8 @@ import { readStudentSchedule } from '../utils/student-schedule'
 
 /** `GET /api/schedule?from=YYYY-MM-DD&to=YYYY-MM-DD`: the student's classes, JST days (#52). */
 export default defineEventHandler(async (event): Promise<ScheduleResponse> => {
+  const ownerId = await requireSelectionOwner(event)
   await requireGoogleScope(event, GoogleScope.Calendar)
-  const { user } = await requireUserSession(event)
 
   const { from, to } = getQuery(event)
   if (
@@ -22,7 +22,7 @@ export default defineEventHandler(async (event): Promise<ScheduleResponse> => {
   }
 
   const classCalendarId = getClassCalendarId(event)
-  const selection = await readCourseSelection(event, user.id)
+  const selection = await readCourseSelection(event, ownerId)
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
 
   try {

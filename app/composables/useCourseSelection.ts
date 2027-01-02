@@ -22,9 +22,7 @@ function toFailure(code: string | undefined): SaveFailure {
  */
 export function useCourseSelection() {
   const { $api } = useNuxtApp()
-  const { user } = useUserSession()
-  /** Another student can sign in from a second tab; the server then refuses this page's requests. */
-  const getOwnerHeader = () => ({ [SELECTION_OWNER_HEADER]: user.value?.id ?? '' })
+  const getOwnerHeader = useOwnerHeader()
 
   const saved = ref<CourseSelection[]>([])
   const draft = ref<CourseSelection[]>([])

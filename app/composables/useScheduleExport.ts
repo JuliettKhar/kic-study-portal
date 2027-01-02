@@ -42,7 +42,7 @@ function saveFile(content: string, name: string) {
  */
 export function useScheduleExport() {
   const { $api } = useNuxtApp()
-  const { user } = useUserSession()
+  const getOwnerHeader = useOwnerHeader()
   const status = ref<ScheduleExportStatus>('idle')
   let downloadedAt = 0
 
@@ -53,7 +53,7 @@ export function useScheduleExport() {
     try {
       // No `responseType`: with one, the JSON of an error is not parsed and its code is lost.
       const { _data: content, headers } = await $api.raw<string>('/api/schedule/export', {
-        headers: { [SELECTION_OWNER_HEADER]: user.value?.id ?? '' },
+        headers: getOwnerHeader(),
       })
       if (!content) throw new Error('Empty file')
 
