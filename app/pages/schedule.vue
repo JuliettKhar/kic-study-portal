@@ -61,6 +61,7 @@
           :date="selected"
           :is-today="selected === today"
           :classes="selectedClasses"
+          :term="selectedTerm"
           :status="chosen.status.value"
           :error-text="getErrorText(chosen.errorCode.value)"
         />
@@ -156,6 +157,12 @@ function selectWeekDay(date: string) {
 
 const selectedClasses = computed(() =>
   chosen.classes.value.filter((item) => item.date === selected.value),
+)
+
+/** Not known between two terms, or when the shared calendar could not be read. */
+const selectedTerm = computed(
+  () =>
+    chosen.terms.value.find(({ from, to }) => from <= selected.value && selected.value <= to)?.term,
 )
 
 const notice = computed(() => {

@@ -3,6 +3,7 @@
     "title": "Class Schedule",
     "subtitle": "{month} Academic Calendar & Overview",
     "loading": "Loading...",
+    "term": "Term:",
     "calendar": {
       "previousMonth": "Previous month",
       "nextMonth": "Next month",
